@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "description": "Desktop builds (Windows .exe, macOS .dmg/.zip, Linux .AppImage/.deb/.tar.gz) for PDF Controller.",
   "author": "Amiyo Garai",
+  "homepage": "https://a2004-a.github.io/pdf-controller/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/A2004-a/pdf-controller.git"
+  },
+  "desktopName": "pdf-controller.desktop",
   "license": "MIT",
   "main": "main.js",
   "scripts": {
@@ -64,6 +70,7 @@
     "linux": {
       "icon": "../build/assets/icon-512.png",
       "category": "Office",
+      "syncDesktopName": true,
       "maintainer": "Amiyo Garai <173474269+A2004-a@users.noreply.github.com>",
       "target": [
         { "target": "AppImage", "arch": ["x64"] },

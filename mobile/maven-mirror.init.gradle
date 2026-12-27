@@ -1,0 +1,23 @@
+// Redirect Maven Central to Google's read-through mirror to avoid HTTP 429 rate limits on shared CI runners.
+def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+def useMirror = { repos ->
+  repos.all { repo ->
+    if (repo instanceof MavenArtifactRepository) {
+      def u = repo.url.toString()
+      if (u.startsWith('https://repo.maven.apache.org/maven2') || u.startsWith('https://repo1.maven.org/maven2')) {
+        repo.url = uri(mirrorUrl)
+      }
+    }
+  }
+}
+
+gradle.settingsEvaluated { settings ->
+  useMirror(settings.pluginManagement.repositories)
+  useMirror(settings.dependencyResolutionManagement.repositories)
+}
+
+gradle.allprojects { proj ->
+  useMirror(proj.buildscript.repositories)
+  try { useMirror(proj.repositories) } catch (Throwable ignored) {}
+}

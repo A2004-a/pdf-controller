@@ -70,7 +70,8 @@ jobs:
   build-macos:
     name: macOS (.dmg & .zip arm64/x64)
     needs: validate
-    runs-on: macos-latest
+    runs-on: macos-15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -141,11 +142,27 @@ jobs:
       - name: Initialize Android project & apply icons
         working-directory: mobile
         run: npm run cap:init-android
+      - name: Cache Gradle packages
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('mobile/package.json') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       - name: Build APK (debug-installable & release-unsigned) and AAB
         working-directory: mobile/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
+          for attempt in 1 2; do
+            echo "Gradle build attempt $attempt"
+            if ./gradlew --init-script ../maven-mirror.init.gradle assembleDebug assembleRelease bundleRelease --no-daemon --max-workers=2 -Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.http.socketTimeout=60000; then
+              break
+            fi
+            if [ "$attempt" -eq 2 ]; then exit 1; fi
+            sleep 15
+          done
       - name: Stage and verify Android artifacts
         run: |
           VER=$(node -p "require('./package.json').version")
