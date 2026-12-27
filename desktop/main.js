@@ -10,6 +10,15 @@ const arg = n => { const a = process.argv.find(x => x.startsWith('--' + n + '=')
 const HEADLESS = process.argv.includes('--mcp-headless');
 
 app.setName('PDF Controller');
+/* The hidden copy works for one assistant. If that program closes, even halfway through start-up, leave quietly:
+   no error window, and no copy left running. */
+for (const s of [process.stdout, process.stderr]) s.on('error', () => { if (HEADLESS) app.exit(0); });
+if (HEADLESS) {
+  const note = e => { try { fs.writeSync(2, 'PDF Controller (hidden): ' + (e && e.stack || e) + '\n'); } catch (_) {} };
+  process.on('uncaughtException', e => { note(e); app.exit(1); }); process.on('unhandledRejection', note);
+  const parent = Number(arg('mcp-parent'));
+  if (parent > 0) setInterval(() => { try { process.kill(parent, 0); } catch (e) { if (e.code === 'ESRCH') app.exit(0); } }, 2000);
+}
 if (arg('user-data-dir')) app.setPath('userData', arg('user-data-dir'));
 if (HEADLESS && isMac) app.dock.hide();
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }]);
@@ -106,7 +115,7 @@ function startMcp() {
     s.on('error', () => {}); s.on('close', () => { clients.delete(s); buildMenu(); if (!clients.size && win && !win.isDestroyed() && win.webContents.debugger.isAttached()) win.webContents.debugger.detach(); if (HEADLESS && !clients.size) app.exit(0); });
   });
   mcp.on('error', e => { console.error('MCP socket:', e.message); mcp = null; });
-  const mask = process.umask(0o077); mcp.listen(p, () => { process.umask(mask); if (process.platform !== 'win32') fs.chmodSync(p, 0o600); if (HEADLESS) process.stdout.write('PDFC_READY\n'); });
+  const mask = process.umask(0o077); mcp.listen(p, () => { process.umask(mask); if (process.platform !== 'win32') fs.chmodSync(p, 0o600); if (HEADLESS) { process.stdout.write('PDFC_READY\n'); setTimeout(() => { if (!clients.size) app.exit(0); }, 60000); } });
 }
 function stopMcp() { if (!mcp) return; clients.forEach(c => c.destroy()); mcp.close(); mcp = null; }
 async function handle({ method, params = {} }) {

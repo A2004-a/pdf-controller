@@ -40,8 +40,8 @@ async function openApp({ live = false, hookSource = '' } = {}) {
     if (!app) return null;
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pdfc-')); const p = process.platform === 'win32' ? '\\\\.\\pipe\\' + path.basename(dir) : path.join(dir, 's');
     const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE;
-    proc = spawn(app.exe, [...app.args, '--mcp-headless', '--mcp-socket=' + p, '--user-data-dir=' + dir], { stdio: ['ignore', 'pipe', 'ignore'], env });
-    await new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('PDF Controller did not start within 30 seconds.')), 30000); let b = ''; proc.stdout.on('data', d => { b += d; if (b.includes('PDFC_READY')) { clearTimeout(t); res(); } }); proc.once('exit', c => { clearTimeout(t); rej(new Error('PDF Controller exited early (code ' + c + ').')); }); });
+    proc = spawn(app.exe, [...app.args, '--mcp-headless', '--mcp-parent=' + process.pid, '--mcp-socket=' + p, '--user-data-dir=' + dir], { stdio: ['ignore', 'pipe', 'ignore'], env });
+    await new Promise((res, rej) => { const t = setTimeout(() => { proc.kill(); rej(new Error('PDF Controller did not start within 30 seconds.')); }, 30000); let b = ''; proc.stdout.on('data', d => { b += d; if (b.includes('PDFC_READY')) { clearTimeout(t); res(); } }); proc.once('exit', c => { clearTimeout(t); rej(new Error('PDF Controller exited early (code ' + c + ').')); }); });
     sock = await connect(p);
   }
   const s = new AppSession(sock, proc, dir, live);

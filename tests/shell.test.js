@@ -37,3 +37,16 @@ test('sidebar shortcuts, path and related tools', async () => {
   await ev("document.querySelector('#pk-rel .pk-tile').click()"); await wait(60); assert.equal(await ev("document.querySelector('#tabs [aria-selected=true]').dataset.panel"), 'organize'); await ev("document.querySelector('.pk-up').click()"); await wait(60); assert.equal(await ev("document.body.classList.contains('in-tool')"), false); assert.equal(await ev("document.querySelector('.pk-title').textContent"), 'Tools');
 });
 test('no script errors while visiting everything', async () => { assert.deepEqual(await ev("window.__pdfcMcp.getLogs().filter(l=>['pageerror','unhandledrejection','error'].includes(l.level))"), []); });
+
+// the hidden app must never outlive its assistant or show an error window
+const { spawn } = require('node:child_process'), os = require('node:os'), path = require('node:path'), { findApp } = require(R + '/mcp/app-session.js');
+const alive = pid => { try { process.kill(pid, 0); return true; } catch (_) { return false; } }, gone = async (pid, ms) => { const t = Date.now(); while (alive(pid) && Date.now() - t < ms) await wait(50); const ok = !alive(pid); if (!ok) process.kill(pid, 'SIGKILL'); return ok; };
+const hidden = parent => { const a = findApp(), d = fs.mkdtempSync(path.join(os.tmpdir(), 'pdfc-')); return [a.exe, [...a.args, '--mcp-headless', '--mcp-parent=' + parent, '--mcp-socket=' + d + '/s', '--user-data-dir=' + d]]; };
+test('the hidden app leaves quietly when nobody reads its messages any more', async () => {
+  const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE; const [exe, args] = hidden(process.pid), p = spawn(exe, args, { stdio: ['ignore', 'pipe', 'ignore'], env }); const code = new Promise(r => p.once('exit', r)); p.stdout.destroy();
+  assert.equal(await gone(p.pid, 8000), true, 'still running'); assert.equal(await code, 0);
+});
+test('the hidden app leaves when its assistant is killed before connecting', async () => {
+  const helper = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' }), env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE; const [exe, args] = hidden(helper.pid), p = spawn(exe, args, { stdio: ['ignore', 'pipe', 'ignore'], env });
+  await new Promise(r => p.stdout.on('data', d => /READY/.test(d) && r())); await wait(300); assert.equal(alive(p.pid), true, 'waits for a living assistant'); const dead = new Promise(r => helper.once('exit', r)); helper.kill('SIGKILL'); await dead; assert.equal(await gone(p.pid, 8000), true, 'still running');
+});
