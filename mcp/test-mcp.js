@@ -100,13 +100,20 @@ class McpClient {
 }
 
 let passed = 0, failed = 0, skipped = 0;
+// PDFC_SHARD="1/4" runs the setup checks plus every 4th remaining check, so shards can run in parallel (see mcp/test-all.js)
+const [SHARD, SHARDS] = (process.env.PDFC_SHARD || '1/1').split('/').map(Number);
+const SETUP = /^(protocol: initialize|app_launch|pdf_create \((txt2pdf|html2pdf)\)|pdf_merge$|zero console)/;
+let checkNo = 0;
 async function check(name, fn) {
+  if (!SETUP.test(name) && (checkNo++ % SHARDS) + 1 !== SHARD) return;
+  const t0 = Date.now();
+  const tag = () => (process.env.PDFC_SHARD ? `@@${name}@@${Date.now() - t0}` : '');
   try {
     const note = await fn();
-    console.log(`PASS: ${name}${note ? ' (' + note + ')' : ''}`);
+    console.log(`PASS: ${name}${note ? ' (' + note + ')' : ''}${tag()}`);
     passed++;
   } catch (err) {
-    console.error(`FAIL: ${name} -> ${err.message}`);
+    console.error(`FAIL: ${name} -> ${String(err.message).replace(/\n/g, ' ')}${tag()}`);
     failed++;
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "pdf-controller",
-  "version": "1.0.0",
-  "description": "100% client-side PDF toolkit (55 active tools, zero uploads, zero build step) with a full-control zero-dependency stdio MCP server.",
+  "version": "2.4.0",
+  "description": "Private PDF editor and toolkit: edit text, annotate, sign, redact and organize PDFs on your own device, with an MCP server for AI assistants.",
   "homepage": "https://a2004-a.github.io/pdf-controller/",
   "repository": {
     "type": "git",
@@ -34,7 +34,11 @@
     "validate": "node scripts/validate.js",
     "start": "node -e \"const { startStaticServer } = require('./mcp/static-server'); startStaticServer(process.cwd()).then(s => console.log('PDF Controller serving at ' + s.url));\"",
     "mcp": "node mcp/server.js",
-    "test:mcp": "node mcp/test-mcp.js",
-    "check": "npm run validate && npm run test:mcp"
+    "test:mcp": "node mcp/test-all.js",
+    "check": "npm run validate && npm run test:engine && npm run test:mcp",
+    "test:engine": "node --test tests/engine.test.js",
+    "test:app": "node --test tests/shell.test.js tests/ui.test.js tests/editor-mcp.test.js tests/mcp-features.test.js",
+    "bench": "node scripts/bench.js",
+    "desktop": "npm --prefix desktop start"
   }
 }

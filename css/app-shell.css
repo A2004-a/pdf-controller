@@ -292,8 +292,8 @@ body.pkshell .row select,body.pkshell .row input[type=text],body.pkshell .row in
 /* Step 93: cleaner sidebar, hero, tiles, footer */
 #pk-profile .pk-av{background:linear-gradient(135deg,var(--pk-brand),var(--pk-blue));border:0;border-radius:14px!important;color:#fff;box-shadow:0 4px 12px rgba(11,122,117,.28)}
 #pk-profile .pk-av svg{width:28px;height:28px;color:#fff;stroke:none}
-#pk-profile .pk-av svg rect{fill:rgba(255,255,255,.22)}
-#pk-profile .pk-av svg path:nth-child(2){fill:#fff}
+
+
 #pk-profile b{font-size:18px;letter-spacing:-.2px}
 #pk-profile small{color:var(--pk-brand)!important;font-size:12px!important;font-weight:600!important;margin-top:2px}
 #pk-profile .pk-av{width:46px!important;height:46px!important}
@@ -333,7 +333,6 @@ body.pkshell.sw #pk-side-note .sn-os span{font-size:12px;line-height:1.4;color:v
 .pk-qa button{flex:none;white-space:nowrap}
 .pk-hero h1 span{color:var(--pk-brand);-webkit-text-fill-color:var(--pk-brand)}
 .pk-hero h1{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--ink)}
-.pk-grid .pk-tile:nth-child(n+16){display:none}
 
 /* Step 94: tools search + descriptions, settings rows, drop zone, footer */
 .pk-q{padding-left:46px;min-height:50px;border-radius:16px;font-size:16px;box-shadow:0 2px 10px rgba(27,36,48,.07);background:var(--pk-tile) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") 15px 50%/20px no-repeat;position:sticky;top:8px;z-index:6}

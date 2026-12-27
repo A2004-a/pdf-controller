@@ -1,10 +1,31 @@
+<img src="build/assets/logo.svg" width="96" alt="PDF Controller logo">
+
 # PDF Controller
 
 [![CI](https://github.com/A2004-a/pdf-controller/actions/workflows/ci.yml/badge.svg)](https://github.com/A2004-a/pdf-controller/actions/workflows/ci.yml)
 [![Deploy GitHub Pages](https://github.com/A2004-a/pdf-controller/actions/workflows/pages.yml/badge.svg)](https://a2004-a.github.io/pdf-controller/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0b7a75.svg)](LICENSE)
 
-Modular, 100% client-side PDF toolkit — **55 active tools**, **zero file uploads**, **zero build step**, plus a zero-dependency Node.js stdio MCP server for **Claude Code**, **OpenAI Codex CLI**, and **OpenCode**.
+A private PDF editor and toolkit. Edit text, annotate, sign, redact and organize pages in one window, with **55 more tools** for converting, compressing and protecting. Files stay on your device, there is no build step, and an MCP server lets **Claude**, **Codex** and **OpenCode** do the same work.
+
+## The editor
+
+- **Change existing text:** click a line and type. The document's own font is kept when it has the letters you need.
+- **Mark up:** highlight, underline, strikethrough, comments, shapes, arrows, drawing, stamps, images and signatures. They are saved as standard PDF annotations and stay editable.
+- **Redact:** marked text is removed from the file, not covered.
+- **Find and replace** in the whole document, with regular expressions.
+- **Pages:** drag thumbnails to reorder, or rotate, duplicate, insert, extract and delete.
+- **Forms:** fill them in on the page.
+- Tabs, undo and redo, a command palette (`⌘K` or `Ctrl+K`), and light and dark themes.
+
+The [audit](docs/AUDIT.md) lists every weak area found in 1.0, a comparison with other editors, and the known limits.
+
+## Install on a Mac
+
+1. Open the `.dmg` and drag **PDF Controller** to **Applications**. Choose `arm64` for Apple silicon or `x64` for Intel.
+2. The app is not notarized by Apple, so macOS blocks a downloaded copy the first time. Open it once, then go to **System Settings > Privacy & Security** and click **Open Anyway**.
+
+To connect an AI assistant, choose **AI > Connect an AI Assistant…** in the app. No browser or Node.js is needed. See the [MCP guide](mcp/README.md).
 
 - **Live Web App (GitHub Pages):** https://a2004-a.github.io/pdf-controller/
 - **Repository:** https://github.com/A2004-a/pdf-controller
@@ -25,9 +46,12 @@ Modular, 100% client-side PDF toolkit — **55 active tools**, **zero file uploa
 ├── scripts/
 │   └── validate.js                     # Zero-dependency link, syntax, CSS, ID & leak validator
 ├── mcp/                                # Full-control stdio MCP server & E2E test suite
+├── desktop/                            # Electron app: files, menus, private MCP socket
+├── tests/                              # PDF engine, editor window & document-tool tests
+├── docs/AUDIT.md                       # Weak areas, comparison, speed & known limits
 ├── package.json                        # Zero-dep scripts (validate, start, mcp, test:mcp)
 ├── LICENSE                             # MIT License
-├── THIRD_PARTY_NOTICES.md              # Bundled fonts & runtime CDN library licenses
+├── THIRD_PARTY_NOTICES.md              # Bundled font & library licenses
 ├── CONTRIBUTING.md                     # Contribution guide
 ├── SECURITY.md                         # Privacy model & vulnerability reporting
 ├── index.html                          # Semantic HTML shell (59 tool panels, 0 inline styles/scripts)
@@ -51,13 +75,15 @@ Modular, 100% client-side PDF toolkit — **55 active tools**, **zero file uploa
     ├── core/
     │   ├── boot-head.js                # Early beforeinstallprompt capture & saved dark theme/meta restore
     │   ├── boot-splash.js              # Boot splash dismissal
-    │   ├── cdn-fallback.js             # Backup CDN loader (decoded from base64 data URI)
+    │   ├── pdfjs-setup.js              # Safe PDF.js defaults, character maps & standard fonts
     │   ├── pdf-patches.js              # pdf-lib fontKey dedup, __oxMods, lazy mammoth/XLSX loader, blank-page embedPages fix
     │   ├── hidden-tools.js             # Hidden-tools list (remove an ID to show sign/reqsign/verify/certsign again)
     │   ├── app-core.js                 # Theme, tabs, category counts, offline viewer fallback, busy/cancel, drop zones, thumbnails, range parser, PDF loaders
     │   ├── download-center.js          # IndexedDB file history, Save As, Share, Open, ZIP all, Result Cards
     │   ├── pdf-structure.js            # Shared outlines/bookmarks, annotation flattening, form carry-over, cancel guard, vector cost estimator
     │   └── pwa.js                      # Dynamic web app manifest, icons & install prompt
+    ├── editor/                         # The editor: content (text model), engine + worker (PDF writing), model, viewer, ui, tools, api (AI control), boot
+    ├── vendor/                         # Bundled libraries & fonts, so nothing loads from the internet
     ├── engines/
     │   ├── pdf-to-word-engine.js       # Shared layout & paragraph extraction engine (used by PDF→Word, Compare, OCR)
     │   ├── pdf-unlock-engine.js        # RC4 40/128, AES-128 & AES-256 decryption
@@ -90,7 +116,7 @@ Modular, 100% client-side PDF toolkit — **55 active tools**, **zero file uploa
 ## Key Fixes & Improvements Applied During Split
 
 1. **Fixed silent `embedPages` blank-page patch load-order bug** (`js/core/pdf-patches.js`): previously ran inline before deferred `pdf-lib` loaded, so it silently returned early. Now runs safely on `DOMContentLoaded` and `load`.
-2. **Decoded opaque base64 backup CDN script** into readable `js/core/cdn-fallback.js`.
+2. **Decoded opaque base64 backup CDN script** (removed in 2.0, when all libraries were bundled).
 3. **Eliminated cross-file scope collisions & duplicate helpers**: extracted shared PDF outline/form/cancel/cost helpers into `js/core/pdf-structure.js`, removed duplicate `checkCompressCancel` in `js/tools/optimize/compress.js`, and isolated every tool module cleanly.
 4. **Fixed `command-palette.js` globals, `window.protectFile` & script execution order**: exported `themeBtn`, `tabButtons`, and `catPills` from `js/core/app-core.js`, exposed `window.protectFile` as a live getter from `protect-core.js` so "Unlock this file" and "Change password on this file" carry over the loaded PDF reliably (previously stale `null` even in the original file), ordered `app-core.js` before `download-center.js`, and split `tabs-group.js` (runs before `app-core.js`/`app-shell.js`) from `tabs-browse.js` (runs after `app-shell.js`).
 5. **Improved theme sync & browser surface styling**: synced `<meta name="color-scheme">` and `<meta name="theme-color">` immediately in `boot-head.js` and `applyTheme()`, added themed `scrollbar-color` (with WebKit fallback), `::selection`, `caret-color`, `:focus-visible`, and global `prefers-reduced-motion` support.
@@ -108,8 +134,11 @@ Modular, 100% client-side PDF toolkit — **55 active tools**, **zero file uploa
 
 ```bash
 npm run validate    # Check links, JS syntax, CSS braces, IDs, panel/tab parity, and leaks
-npm run test:mcp    # Run the 31-check stdio MCP + headless Chrome E2E suite
-npm run check       # Run both validation and MCP E2E suite
+npm run test:engine # PDF engine: text editing, redaction, annotations, pages, forms
+npm run test:mcp    # 31 MCP end-to-end checks in 4 parallel groups (about 10 s)
+npm run test:app    # Real editor window and doc_* tools (needs: npm --prefix desktop install)
+npm run check       # Validation, engine and MCP suites
+npm run bench       # Speed of startup, opening, scrolling, editing and saving
 ```
 
 ## Downloads & Native Builds
@@ -132,7 +161,7 @@ cd mobile && npm install && npm run cap:init-android
 ## Contributing & License
 
 - Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
-- Licensed under the [MIT License](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for bundled font and CDN library licenses.
+- Licensed under the [MIT License](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for bundled font and library licenses.
 
 ## Key Fixes & Improvements Applied During Full Module-by-Module Audit
 
@@ -162,7 +191,7 @@ cd mobile && npm install && npm run cap:init-android
 
 ## MCP Full-Control Server (Claude Code, Codex, OpenCode)
 
-A zero-dependency Node.js stdio MCP server in [`mcp/server.js`](mcp/server.js) gives **Claude Code**, **OpenAI Codex CLI**, and **OpenCode** full live control over the real app (all 55 active tools, UI shell, canvas drag/stroke, screenshots, downloads, and multi-step pipelines) without modifying `index.html` — the control hook ([`mcp/page-hook.js`](mcp/page-hook.js)) is injected only into MCP-controlled browser sessions.
+A zero-dependency Node.js stdio MCP server in [`mcp/server.js`](mcp/server.js) gives **Claude Code**, **OpenAI Codex CLI**, and **OpenCode** full live control over the real app (the editor, all 55 active tools, UI shell, canvas drag/stroke, screenshots, downloads, and multi-step pipelines) without modifying `index.html` — the control hook ([`mcp/page-hook.js`](mcp/page-hook.js)) is injected only into MCP-controlled sessions.
 
 - **Claude Code:** [`.mcp.json`](.mcp.json)
 - **OpenAI Codex CLI:** [`.codex/config.toml`](.codex/config.toml)
@@ -171,10 +200,10 @@ A zero-dependency Node.js stdio MCP server in [`mcp/server.js`](mcp/server.js) g
 
 Run the end-to-end MCP test suite anytime with:
 ```bash
-node mcp/test-mcp.js
+node mcp/test-all.js
 ```
 
 ## Verification
 
-- **App split & integrity:** Every `.js` file passes `node --check`, all 10 CSS files have balanced braces, all 101 local `<link>`/`<script>` references resolve, and all 59 panels and 59 tabs exist with zero duplicate IDs and zero inline `<style>`/`<script>` blocks.
+- **App split & integrity:** Every `.js` file passes `node --check`, all 11 CSS files have balanced braces, all 116 local `<link>`/`<script>` references resolve, and all 59 panels and 59 tabs exist with zero duplicate IDs and zero inline `<style>`/`<script>` blocks.
 - **MCP end-to-end suite:** `node mcp/test-mcp.js` passes **31 passed, 0 failed, 0 skipped** (including 12/12 in-app self-test checks, 55/55 panel inspections, alias & fuzzy search, `Ctrl+K`/`Escape`, canvas drag redaction, create/merge/split/rotate/rmpages/expages/nup/resize/crop/watermark/pagenum/hf/metadata/bookmarks/extract-text/pdf2md/pdf2png/png2pdf/compress/protect/unlock/clean/repair/access/pdfa/pdfstd/comments/searchidx/prodprep/summ/compare, pipeline chaining, and 0 page errors / unhandled rejections).

@@ -12,13 +12,13 @@
     card.hidden = !file;
     $('protect-filename').style.display = file ? 'none' : '';
     if(!file) return;
-    $('protect-file-ic').textContent = kind === 'bad' ? '🔒' : '📄';
+    $('protect-file-ic').textContent = 'PDF';
     $('protect-file-name').textContent = file.name;
     const pg = st.pages ? ' · ' + st.pages + (st.pages === 1 ? ' page' : ' pages') : '';
     $('protect-file-meta').textContent = bytesLabel(file.size) + pg;
     const b = $('protect-file-badge');
     b.className = 'pt-badge ' + kind;
-    b.textContent = kind === 'wait' ? 'Checking…' : kind === 'bad' ? '🔒 Already protected' : '✓ Not protected yet, ready';
+    b.textContent = kind === 'wait' ? 'Checking…' : kind === 'bad' ? 'Already protected' : '✓ Not protected yet, ready';
     const al = $('protect-file-alert');
     if(kind === 'bad'){
       al.hidden = false; ['protect-goto-unlock','protect-goto-change'].forEach(i => { const g = $(i); if(g) g.hidden = false; });
@@ -91,14 +91,14 @@
     const c = collect();
     const box = $('protect-chips'); box.textContent = '';
     const noPw = c.pwOn && !c.p1;
-    box.appendChild(chip('🔑', c.pwOn ? (noPw ? 'Open password: type one' : 'Open password (' + (c.mode === 'aes128' ? 'AES-128' : 'AES-256') + ')') : 'No open password', c.pwOn, 'protect-sec-pw', noPw));
+    box.appendChild(chip('', c.pwOn ? (noPw ? 'Open password: type one' : 'Open password (' + (c.mode === 'aes128' ? 'AES-128' : 'AES-256') + ')') : 'No open password', c.pwOn, 'protect-sec-pw', noPw));
     const lim = ['print','printHi','copy','edit','assemble','annotate','forms','access'].filter(k => !c.perms[k]);
     const limName = { print:'printing', printHi:'high-quality printing', copy:'copying', edit:'editing', assemble:'page changes', annotate:'comments', forms:'form filling', access:'screen readers' };
-    box.appendChild(chip('🚫', c.permOn ? (lim.length ? 'Blocks ' + lim.map(k=>limName[k]).join(', ') : 'Limits: nothing blocked yet') : 'No limits', c.permOn && lim.length > 0, 'protect-sec-pw', c.permOn && !lim.length));
+    box.appendChild(chip('', c.permOn ? (lim.length ? 'Blocks ' + lim.map(k=>limName[k]).join(', ') : 'Limits: nothing blocked yet') : 'No limits', c.permOn && lim.length > 0, 'protect-sec-pw', c.permOn && !lim.length));
     const bOn = c.banner !== 'none';
-    box.appendChild(chip('🏷️', bOn ? (BANNER_TXT[c.banner] || 'Banner') : 'No banner', bOn, 'protect-sec-banner'));
-    box.appendChild(chip('🧹', c.strip ? 'Hidden data removed' : 'Hidden data kept', c.strip, 'protect-sec-clean'));
-    if(c.lock) box.appendChild(chip('🏁', 'PDF Controller producer label', true, 'protect-sec-clean'));
+    box.appendChild(chip('', bOn ? (BANNER_TXT[c.banner] || 'Banner') : 'No banner', bOn, 'protect-sec-banner'));
+    box.appendChild(chip('', c.strip ? 'Hidden data removed' : 'Hidden data kept', c.strip, 'protect-sec-clean'));
+    if(c.lock) box.appendChild(chip('', 'PDF Controller producer label', true, 'protect-sec-clean'));
 
     const nothing = !c.pwOn && !c.permOn && !bOn && !c.strip && !c.lock;
     const enc = c.pwOn || c.permOn;
@@ -122,7 +122,7 @@
     lastDesired = want;
     if(!go.classList.contains('busy')){
       if(go.disabled === want) go.disabled = !want;
-      const label = enc ? '🔒 Encrypt & Download' : 'Apply & Download';
+      const label = enc ? 'Encrypt & Download' : 'Apply & Download';
       if(go.textContent !== label) go.textContent = label;
     }
   }

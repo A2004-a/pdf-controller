@@ -113,7 +113,7 @@ if(window.__pdfcMissing) return;
     const h=document.createElement('div');h.style.cssText='font-weight:700;margin-bottom:8px';
     h.textContent=(m==='x'?'PDF/X-4':'PDF/UA-1')+' check: '+ok+' of '+R.length+' checks passed'+(nf?', '+nf+' problem'+(nf>1?'s':''):'');box.appendChild(h);
     R.forEach(r=>{const d=document.createElement('div');d.style.cssText='padding:6px 0;border-top:1px solid rgba(128,128,128,.25)';
-      const t=document.createElement('div');t.textContent=(r.st==='ok'?'✅ ':r.st==='fail'?'❌ ':'⚠️ ')+r.t+(r.fix?' (fixable here)':'');d.appendChild(t);
+      const t=document.createElement('div');t.textContent=(r.st==='ok'?'✓ ':r.st==='fail'?'✕ ':'! ')+r.t+(r.fix?' (fixable here)':'');d.appendChild(t);
       if(r.d){const q=document.createElement('div');q.style.cssText='font-size:.88em;opacity:.75;margin-left:1.7em';q.textContent=r.d;d.appendChild(q);}box.appendChild(d);});
     const n=document.createElement('div');n.style.cssText='font-size:.85em;opacity:.75;margin-top:8px';
     n.textContent='This is the app\'s own check of the main rules, not an official validator (use veraPDF for PDF/UA or a preflight tool for PDF/X).';box.appendChild(n);}

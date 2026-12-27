@@ -196,7 +196,7 @@
     if (!panel) return { ok: false, error: `Tool panel "${panelId}" not found (it may be hidden by js/core/hidden-tools.js).` };
     const tab = document.querySelector(`#tabs [data-panel="${CSS.escape(panelId)}"]`);
     if (tab) {
-      tab.click();
+      if (!(window.__amiyoOpenTool && window.__amiyoOpenTool(panelId))) tab.click();
     } else {
       return { ok: false, error: `Tab for "${panelId}" is not active in the DOM (likely hidden in js/core/hidden-tools.js).` };
     }
@@ -357,6 +357,22 @@
       return controls.map(c => setOneControl(c.target || c.id || c.selector, c.value, scope));
     }
     return Object.entries(controls || {}).map(([k, v]) => setOneControl(k, v, scope));
+  }
+
+  let remembered = [];
+  function rememberControls(controls, panelId) {
+    const scope = document.getElementById(panelId), keys = Array.isArray(controls) ? controls.map(c => c.target || c.id || c.selector) : Object.keys(controls || {});
+    remembered = keys.flatMap(k => { const e = resolveEl(k, scope); if (!e || e.type === 'file') return []; return (e.type === 'radio' && e.name ? [...document.querySelectorAll('input[type=radio]')].filter(x => x.name === e.name) : [e]).map(x => ({ x, v: x.value, c: x.checked })); });
+    return remembered.length;
+  }
+  function restoreControls() {
+    remembered.forEach(({ x, v, c }) => {
+      const box = x.type === 'checkbox' || x.type === 'radio';
+      if (box ? x.checked === c : x.value === v) return;
+      if (box) x.checked = c; else x.value = v;
+      if (x.type !== 'radio' || c) { x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
+    remembered = [];
   }
 
   function click(target, panelId) {
@@ -582,6 +598,7 @@
   }
 
   window.__pdfcMcp = {
+    rememberControls, restoreControls,
     getStatus,
     getStatusText,
     listTools,

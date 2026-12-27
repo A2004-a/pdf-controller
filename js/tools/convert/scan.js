@@ -120,7 +120,7 @@ if(window.__pdfcMissing) return;
         const b=document.createElement('button'); b.type='button'; b.textContent=s; b.setAttribute('aria-label',a+' page '+(i+1)); b.onclick=fn; bt.appendChild(b); });
       row.appendChild(th); row.appendChild(lab); row.appendChild(bt); list.appendChild(row);
     });
-    $('sc-go').disabled=!pages.length; $('sc-clear').disabled=!pages.length; $('sc-cam-btn').textContent=pages.length?'📷 Next page':'📷 Take photo';
+    $('sc-go').disabled=!pages.length; $('sc-clear').disabled=!pages.length; $('sc-cam-btn').textContent=pages.length?'Next page':'Take photo';
     $('sc-count').textContent=pages.length? pages.length+' page(s) ready' : 'No pages yet. Take a photo or add images from your gallery.';
   }
   async function add(files){

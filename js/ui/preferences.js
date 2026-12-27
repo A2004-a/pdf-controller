@@ -12,14 +12,14 @@
     [['compress-level',p.compress],['redact-quality',p.redact]].forEach(function(x){var el=document.getElementById(x[0]);if(el&&x[1]&&[].some.call(el.options,function(o){return o.value===x[1];}))el.value=x[1];});}
   applyDefaults();
   var back=document.createElement('div');back.id='pf-back';back.setAttribute('role','dialog');back.setAttribute('aria-modal','true');back.setAttribute('aria-label','Preferences');
-  back.innerHTML='<div id="pf-box"><h3>⚙ Preferences</h3>'+
+  back.innerHTML='<div id="pf-box"><h3>Preferences</h3>'+
   '<label for="pf-pre">File name starts with</label><input type="text" id="pf-pre" maxlength="30" placeholder="e.g. Amiyo_">'+
   '<label for="pf-suf">File name ends with</label><input type="text" id="pf-suf" maxlength="30" placeholder="e.g. _final">'+
   '<label><input type="checkbox" id="pf-date"> Add today\'s date to every file name</label>'+
   '<div class="pf-prev" id="pf-prev"></div>'+
   '<label for="pf-cmp">Default compress level</label><select id="pf-cmp"><option value="">Balanced (recommended)</option><option value="high">Smallest file</option><option value="low">Best quality</option></select>'+
   '<label for="pf-red">Default redact page quality</label><select id="pf-red"><option value="">Balanced</option><option value="1.5">Smaller file</option><option value="3">Sharp</option></select>'+
-  '<label>Layout</label><div class="pf-lay" id="pf-lay"><button type="button" data-lay="app">📱 App layout</button><button type="button" data-lay="classic">🗂 Classic tabs</button></div>'+
+  '<label>Layout</label><div class="pf-lay" id="pf-lay"><button type="button" data-lay="app">App layout</button><button type="button" data-lay="classic">Classic tabs</button></div>'+
   '<label>Theme</label><button type="button" id="pf-theme">Switch light / dark</button>'+
   '<div class="pf-act"><button type="button" id="pf-reset">Reset</button><button type="button" id="pf-save">Save</button></div></div>';
   document.body.appendChild(back);

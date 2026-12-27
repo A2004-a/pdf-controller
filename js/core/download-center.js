@@ -90,13 +90,13 @@ const DLC = (function(){
   function buttons(it, withRemove){
     const wrap = mk('div', withRemove ? 'dl-row' : 'rc-actions');
     const add = (label, fn, cls) => { const b = mk('button', 'rc-btn' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.addEventListener('click', fn); wrap.appendChild(b); return b; };
-    add('⬇ Save', () => saveNormal(it), withRemove ? '' : 'primary');
-    if(canPicker) add('📂 Save as…', () => saveAs(it));
+    add('Save', () => saveNormal(it), withRemove ? '' : 'primary');
+    if(canPicker) add('Save as…', () => saveAs(it));
     if(canShare(it)) add('↗ Share', () => share(it));
-    if(viewable(it)) add('👁 Open', () => openIt(it));
+    if(viewable(it)) add('Open', () => openIt(it));
     if(/\.pdf$/i.test(it.name) && window.__amiyoTools){
       const sel = mk('select', 'rc-btn'); sel.setAttribute('aria-label', 'Use this file in another tool');
-      sel.appendChild(new Option('➜ Use in another tool…', ''));
+      sel.appendChild(new Option('Use in another tool…', ''));
       window.__amiyoTools().forEach(t => sel.appendChild(new Option(t.label, t.panel)));
       sel.addEventListener('change', () => { const v = sel.value; sel.value = ''; if(v){ if(panel && !panel.hidden) toggle(false); window.__amiyoUseIn(v, fileOf(it)); } });
       wrap.appendChild(sel);
@@ -126,7 +126,7 @@ const DLC = (function(){
       else { dbDo('readwrite', st => { st.clear(); }); toast('Kept files removed from this device.'); }
     });
     lab2.appendChild(kb); lab2.appendChild(mk('span', '', 'Keep files on this device after I close the page'));
-    zipBtn = mk('button', 'rc-btn primary', '📦 Download all as ZIP'); zipBtn.type = 'button'; zipBtn.addEventListener('click', zipAll);
+    zipBtn = mk('button', 'rc-btn primary', 'Download all as ZIP'); zipBtn.type = 'button'; zipBtn.addEventListener('click', zipAll);
     const clr = mk('button', 'rc-btn', 'Clear list'); clr.type = 'button'; clr.addEventListener('click', clearAll);
     const cls = mk('button', 'rc-btn', 'Close'); cls.type = 'button'; cls.addEventListener('click', () => toggle(false));
     foot.appendChild(lab); foot.appendChild(lab2); foot.appendChild(zipBtn); foot.appendChild(clr); foot.appendChild(cls);
@@ -143,7 +143,7 @@ const DLC = (function(){
     build();
     try{ if(window.__amiyoFilesChanged) window.__amiyoFilesChanged(); }catch(e){}
     fab.hidden = items.length === 0;
-    fab.textContent = '📥 Files (' + items.length + ')';
+    fab.textContent = 'Files (' + items.length + ')';
     if(!items.length && !panel.hidden) panel.hidden = true;
     if(panel.hidden) return;
     countEl.textContent = 'Your files (' + items.length + ')';
@@ -257,6 +257,7 @@ function showResultCard(statusId, item, blob, filename){
       (Math.abs(pct) < 1 ? ' (about the same)' : pct < 0 ? ' (' + Math.round(-pct) + '% smaller)' : ' (' + Math.round(pct) + '% larger)');
     card.appendChild(d);
   }
+  if(/\.pdf$/i.test(filename) && window.__studioOpen){ const ed = document.createElement('button'); ed.type = 'button'; ed.className = 'rc-btn'; ed.textContent = 'Open in Editor'; ed.addEventListener('click', () => window.__studioOpen(blob, item.name)); card.appendChild(ed); }
   card.appendChild(DLC.buttons(item, false));
   const note = document.createElement('span');
   note.className = 'rc-note';

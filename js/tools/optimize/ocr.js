@@ -4,18 +4,18 @@ if(window.__pdfcMissing) return;
 // ===== Step 8: OCR =====
 (function(){
   const $=id=>document.getElementById(id); let file=null,pdf=null,loadSeq=0;
-  const SRC='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-  /* Step 22: engine loads from a second CDN if the first is blocked; offline is detected up front */
-  const SRC2='https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js';
+  /* The engine and English data ship with the app. Other languages download their data once. */
+  const VENDOR=new URL('js/vendor/tesseract/',document.baseURI).href;
   const loadScript=src=>new Promise((res,rej)=>{ const t=document.createElement('script'); t.src=src; t.onload=res; t.onerror=()=>{ t.remove(); rej(new Error('load failed')); }; document.head.appendChild(t); });
   async function loadEngine(){
     if(window.Tesseract) return;
-    if(navigator.onLine===false) throw new Error('You appear to be offline. OCR needs an internet connection the first time, to download its engine and language data (about 10–20 MB, then cached).');
-    try{ await loadScript(SRC); }catch(e){ try{ await loadScript(SRC2); }catch(e2){ throw new Error('Could not load the OCR engine from either source. Check your connection or firewall and try again.'); } }
+    await loadScript(VENDOR+'tesseract.min.js');
   }
   async function makeWorker(lang, logger){
-    try{ return await Tesseract.createWorker(lang,1,{logger}); }
-    catch(e){ return await Tesseract.createWorker(lang,1,{logger, workerPath:'https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js', corePath:'https://unpkg.com/tesseract.js-core@5/'}); }
+    const local={workerPath:VENDOR+'worker.min.js', corePath:VENDOR+'tesseract-core-simd-lstm.wasm.js'};
+    if(lang==='eng') return Tesseract.createWorker(lang,1,{logger,...local,langPath:VENDOR.replace(/\/$/,'')});
+    try{ return await Tesseract.createWorker(lang,1,{logger,...local}); }
+    catch(e){ if(navigator.onLine===false) throw new Error('You are offline. English OCR works offline; other languages download their data (a few MB) the first time.'); throw e; }
   }
   async function hasTextLayer(page){
     const tc=await page.getTextContent(); let n=0;

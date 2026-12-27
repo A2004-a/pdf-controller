@@ -29,15 +29,15 @@ window.__oxMods=function(r,g,b,ms){
 /* Step 91: the Word reader (mammoth, 640 KB) and Excel reader (SheetJS, 880 KB) used to be downloaded BEFORE the page could show anything, although only two tools use them.
    They now load the first time one of those tools is opened (and start loading as soon as its tab is tapped), with the same backup source as before. */
 (function(){
-  var SRC={mammoth:['https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js','https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js'],
-           XLSX:['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js']},P={};
+  var SRC={mammoth:['js/vendor/mammoth.browser.min.js'],
+           XLSX:['js/vendor/xlsx.full.min.js']},P={};
   window.__lazyLib=function(name){
     if(window[name])return Promise.resolve(window[name]);
     if(P[name])return P[name];
     var list=SRC[name];if(!list)return Promise.reject(new Error('Unknown library '+name));
     P[name]=new Promise(function(res,rej){var i=0;(function next(){
       if(window[name])return res(window[name]);
-      if(i>=list.length){P[name]=null;return rej(new Error('Could not load the '+(name==='XLSX'?'Excel':'Word')+' reader. Check your internet connection and try again.'));}
+      if(i>=list.length){P[name]=null;return rej(new Error('Could not load the '+(name==='XLSX'?'Excel':'Word')+' reader. Reinstall or reload the app and try again.'));}
       var t=document.createElement('script');t.src=list[i++];t.async=true;
       t.onload=function(){window[name]?res(window[name]):next();};
       t.onerror=function(){t.remove();next();};

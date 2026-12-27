@@ -12,7 +12,7 @@ function applyTheme(mode){
   if(isDark) document.documentElement.setAttribute('data-theme','dark');
   else document.documentElement.removeAttribute('data-theme');
   if(themeBtn){
-    themeBtn.textContent = isDark ? '☀️ Light mode' : '🌙 Dark mode';   /* the label names what the button does, so no aria-pressed */
+    themeBtn.textContent = isDark ? 'Light mode' : 'Dark mode';   /* the label names what the button does, so no aria-pressed */
   }
   const tc = document.querySelector('meta[name="theme-color"]');       /* phone browser bar follows the theme */
   if(tc) tc.setAttribute('content', isDark ? '#12161f' : '#f4f7f6');
@@ -146,7 +146,6 @@ if (missing.length){
   return;
 }
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = (window.__pdfjsFallback?'https://unpkg.com':'https://cdn.jsdelivr.net/npm')+'/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 window.PDFDocument = PDFLib.PDFDocument;
 window.__pdfcMissing = false;
 
@@ -508,7 +507,7 @@ function decorateFileList(ul){
     if(!th){
       th = document.createElement('span');
       th.className = 'fl-thumb';
-      th.textContent = '📄';
+      th.textContent = 'PDF';
       li.insertBefore(th, li.querySelector('.name'));
     }
     if(info.thumb && th.tagName !== 'IMG'){

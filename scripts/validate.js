@@ -77,7 +77,7 @@ const jsFiles = [
   ...walk(path.join(ROOT, 'desktop'), f => f.endsWith('.js')),
   ...walk(path.join(ROOT, 'mobile'), f => f.endsWith('.js'))
 ];
-for (const f of jsFiles) {
+for (const f of jsFiles.filter(f => !rel(f).startsWith('js/vendor/'))) {
   try {
     execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
   } catch (err) {
@@ -110,7 +110,7 @@ for (const jf of jsonFiles) {
 }
 
 // 5. Verify no personal local paths or obvious secret tokens are committed
-const textFiles = walk(ROOT, f => /\.(js|css|html|json|toml|md|yml|yaml)$/i.test(f) && rel(f) !== 'js/data/liberation-fonts.js' && rel(f) !== 'scripts/validate.js');
+const textFiles = walk(ROOT, f => /\.(js|css|html|json|toml|md|yml|yaml)$/i.test(f) && rel(f) !== 'js/data/liberation-fonts.js' && !rel(f).startsWith('js/vendor/') && rel(f) !== 'scripts/validate.js');
 const leakRx = /(?:c:\\Users\\|c:\/Users\/|\/Users\/[A-Za-z0-9._-]+\/|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY)/i;
 for (const f of textFiles) {
   const lines = fs.readFileSync(f, 'utf8').split(/\r?\n/);

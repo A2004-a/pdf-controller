@@ -228,7 +228,7 @@ if(window.__pdfcMissing) return;
       if(fmt==='xlsx'||fmt==='xlsx1'||fmt==='csv'){
         const per=[]; let cells=0; const join=$('po-join').checked;
         for(const i of idx){ checkCompressCancel(); const raw=await rowsOf(curPdf,i), rows=join?joinWrapped(raw):raw; cells+=rows.reduce((a,b)=>a+b.filter(Boolean).length,0); per.push({i,rows}); prog.value++; }
-        if(!cells){ setStatus('po-status','No text found — this looks like a scanned PDF. Use the 🔎 OCR tool first.','err'); return; }
+        if(!cells){ setStatus('po-status','No text found — this looks like a scanned PDF. Use the OCR tool first.','err'); return; }
         if(fmt==='csv'){
           const q=v=>/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
           const csv='\ufeff'+per.map(p=>p.rows.map(r=>r.map(q).join(',')).join('\r\n')).filter(Boolean).join('\r\n\r\n');

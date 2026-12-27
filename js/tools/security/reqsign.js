@@ -23,7 +23,7 @@
   var WK="pdfjsLib.GlobalWorkerOptions.workerSrc='"+JD+"pdfjs-dist@3.11.174/build/pdf.worker.min.js';";
   var WKN="pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([document.getElementById('pjw').textContent],{type:'text/javascript'}));";
   async function rsLib(path){
-    var urls=[JD+path,UP+path],c=null;
+    var urls=[new URL('js/vendor/'+(/pdfjs/.test(path)?'pdfjs/':'')+path.split('/').pop(),document.baseURI).href,JD+path,UP+path],c=null;
     try{if(window.caches)c=await caches.open('amiyo-sign-libs');}catch(e){}
     for(var i=0;i<urls.length;i++){try{if(c){var m=await c.match(urls[i]);if(m){var t0=await m.text();if(t0.length>20000)return t0;}}}catch(e){}}
     for(var j=0;j<urls.length;j++){try{var r=await fetch(urls[j]);if(r.ok){var t=await r.text();if(t.length>20000){try{if(c)await c.put(urls[j],new Response(t));}catch(e){}return t;}}}catch(e){}}

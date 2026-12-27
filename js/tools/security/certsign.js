@@ -6,7 +6,7 @@ if(window.__pdfcMissing) return;
   const $=id=>document.getElementById(id);
   if(!$('certsign')||!window.PDFLib) return;
   const L=PDFLib, N=s=>L.PDFName.of(s);
-  const FORGE=['https://cdn.jsdelivr.net/npm/node-forge@1.3.1/dist/forge.min.js','https://unpkg.com/node-forge@1.3.1/dist/forge.min.js'];
+  const FORGE=['js/vendor/forge.min.js'];
   const MARK=[1111111111,2222222222,3333333333], MARKTXT='/ByteRange [ 0 '+MARK.join(' ')+' ]';
   let file=null, ident=null, forgeP=null, signLock=Promise.resolve();
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

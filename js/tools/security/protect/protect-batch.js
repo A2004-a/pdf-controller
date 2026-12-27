@@ -24,7 +24,7 @@ if(typeof setupDrop !== 'function') return; /* libraries failed to load: the ban
     const ul = $('pb-list'); ul.textContent = '';
     items.forEach(it => {
       const li = el('li'); li.dataset.id = it.id;
-      li.appendChild(el('span', 'bl-ic', it.state === 'wait' ? '📄' : it.state === 'run' ? '⏳' : it.state === 'pass' ? '✅' : it.state === 'warn' ? '⚠️' : it.state === 'skip' ? '⏭️' : '⛔')).setAttribute('aria-hidden', 'true');
+      li.appendChild(el('span', 'bl-ic', it.state === 'wait' ? '·' : it.state === 'run' ? '⏳' : it.state === 'pass' ? '✓' : it.state === 'warn' ? '!' : it.state === 'skip' ? '–' : '✕')).setAttribute('aria-hidden', 'true');
       const main = el('div', 'bl-main');
       main.appendChild(el('div', 'bl-name', it.f.name));
       main.appendChild(el('div', 'bl-meta' + (it.state === 'fail' ? ' fail' : ''), formatBytes(it.f.size) + (it.msg ? ' · ' + it.msg : '')));
@@ -117,7 +117,7 @@ if(typeof setupDrop !== 'function') return; /* libraries failed to load: the ban
     const status = okCount === 0 ? 'fail' : (items.some(it => it.state === 'fail' || it.state === 'skip' || it.state === 'warn') ? 'warn' : 'pass');
     box.className = 'pt-verify ' + status;
     const head = el('div', 'pt-v-head'), tx = el('div');
-    head.appendChild(el('div', 'pt-v-ic', status === 'pass' ? '✅' : status === 'warn' ? '⚠️' : '⛔')).setAttribute('aria-hidden', 'true');
+    head.appendChild(el('div', 'pt-v-ic', status === 'pass' ? '✓' : status === 'warn' ? '!' : '✕')).setAttribute('aria-hidden', 'true');
     tx.appendChild(el('div', 'pt-v-title', okCount + ' of ' + total + (total === 1 ? ' file' : ' files') + ' protected and verified'));
     tx.appendChild(el('div', 'pt-v-meta', okCount ? (lastName + ' · ' + formatBytes(lastBlob.size)) : 'Nothing was downloaded.'));
     head.appendChild(tx); box.appendChild(head);
@@ -131,32 +131,32 @@ if(typeof setupDrop !== 'function') return; /* libraries failed to load: the ban
     const per = results && results.some(r => r.pw);
     if(per){
       const wrap = el('div', 'pt-v-note warn');
-      wrap.appendChild(el('div', null, '🔑 Each file has its own password. Download the list and keep it apart from the ZIP: there is no way to recover a lost password.'));
+      wrap.appendChild(el('div', null, 'Each file has its own password. Download the list and keep it apart from the ZIP: there is no way to recover a lost password.'));
       const ol = el('ul', 'pt-bl');
       results.filter(r => r.pw).forEach(r => {
         const li = el('li'); const m = el('div', 'bl-main');
         m.appendChild(el('div', 'bl-name', r.name));
         const c = el('code', null, revealed ? r.pw : '••••••••••••••••'); m.appendChild(c);
         li.appendChild(m);
-        const cp = el('button', 'bl-x', '📋'); cp.type = 'button'; cp.setAttribute('aria-label', 'Copy password for ' + r.name);
-        cp.addEventListener('click', async () => { try{ await navigator.clipboard.writeText(r.pw); cp.textContent = '✓'; setTimeout(() => { cp.textContent = '📋'; }, 1500); }catch(e){ revealed = true; showCard(okCount, total); } });
+        const cp = el('button', 'bl-x', 'Copy'); cp.type = 'button'; cp.setAttribute('aria-label', 'Copy password for ' + r.name);
+        cp.addEventListener('click', async () => { try{ await navigator.clipboard.writeText(r.pw); cp.textContent = '✓'; setTimeout(() => { cp.textContent = 'Copy'; }, 1500); }catch(e){ revealed = true; showCard(okCount, total); } });
         li.appendChild(cp); ol.appendChild(li);
       });
       wrap.appendChild(ol); box.appendChild(wrap);
     } else {
-      box.appendChild(el('div', 'pt-v-note', '🧼 The password boxes are now empty. Make sure you saved the password: there is no way to recover it.'));
+      box.appendChild(el('div', 'pt-v-note', 'The password boxes are now empty. Make sure you saved the password: there is no way to recover it.'));
     }
     const row = el('div', 'pt-v-btns');
-    const again = el('button', 'pt-mini', okCount === 1 ? '⬇ Download again' : '⬇ Download ZIP again'); again.type = 'button';
+    const again = el('button', 'pt-mini', okCount === 1 ? 'Download again' : 'Download ZIP again'); again.type = 'button';
     again.addEventListener('click', () => { if(lastBlob) saveBlob(lastBlob, lastName); });
     if(okCount) row.appendChild(again);
     if(per){
       const hasAny = results.some(r => r.pw);
-      const lst = el('button', 'pt-mini', '📝 Download password list'); lst.type = 'button'; lst.disabled = !hasAny;
+      const lst = el('button', 'pt-mini', 'Download password list'); lst.type = 'button'; lst.disabled = !hasAny;
       lst.addEventListener('click', () => saveBlob(new Blob([passText()], { type:'text/plain' }), 'passwords.txt'));
-      const tg = el('button', 'pt-mini', revealed ? '🙈 Hide passwords' : '👁 Show passwords'); tg.type = 'button'; tg.disabled = !hasAny;
+      const tg = el('button', 'pt-mini', revealed ? 'Hide passwords' : 'Show passwords'); tg.type = 'button'; tg.disabled = !hasAny;
       tg.addEventListener('click', () => { revealed = !revealed; showCard(okCount, total); });
-      const cl = el('button', 'pt-mini', '🧼 Clear passwords from this page'); cl.type = 'button'; cl.disabled = !hasAny;
+      const cl = el('button', 'pt-mini', 'Clear passwords from this page'); cl.type = 'button'; cl.disabled = !hasAny;
       cl.addEventListener('click', () => { results.forEach(r => { r.pw = ''; }); revealed = false; showCard(okCount, total); });
       row.appendChild(lst); row.appendChild(tg); row.appendChild(cl);
     }

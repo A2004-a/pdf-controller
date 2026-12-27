@@ -1,6 +1,6 @@
 {
   "name": "pdf-controller-desktop",
-  "version": "1.0.0",
+  "version": "2.4.0",
   "description": "Desktop builds (Windows .exe, macOS .dmg/.zip, Linux .AppImage/.deb/.tar.gz) for PDF Controller.",
   "author": "Amiyo Garai",
   "homepage": "https://a2004-a.github.io/pdf-controller/",
@@ -18,11 +18,12 @@
     "build:mac": "npm run sync && electron-builder --mac --universal --publish never",
     "build:mac-split": "npm run sync && electron-builder --mac dmg zip --arm64 --x64 --publish never",
     "build:linux": "npm run sync && electron-builder --linux AppImage deb tar.gz --x64 --publish never",
-    "build:dir": "npm run sync && electron-builder --dir --publish never"
+    "build:dir": "npm run sync && electron-builder --dir --publish never",
+    "build:mac-arm64": "npm run sync && electron-builder --mac dmg --arm64 --publish never"
   },
   "devDependencies": {
-    "electron": "^35.0.0",
-    "electron-builder": "^26.0.0"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "io.github.a2004a.pdfcontroller",
@@ -41,8 +42,18 @@
     "win": {
       "icon": "../build/assets/icon.ico",
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -58,14 +69,48 @@
     "mac": {
       "icon": "../build/assets/icon.png",
       "category": "public.app-category.productivity",
-      "identity": null,
+      "identity": "-",
       "target": [
-        { "target": "dmg", "arch": ["arm64", "x64"] },
-        { "target": "zip", "arch": ["arm64", "x64"] }
-      ]
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSCameraUsageDescription": "The Scanner uses the camera to turn paper pages into a PDF."
+      }
     },
     "dmg": {
-      "title": "PDF Controller ${version}"
+      "title": "PDF Controller ${version}",
+      "window": {
+        "width": 560,
+        "height": 380
+      },
+      "iconSize": 112,
+      "contents": [
+        {
+          "x": 150,
+          "y": 170
+        },
+        {
+          "x": 410,
+          "y": 170,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
     },
     "linux": {
       "icon": "../build/assets/icon-512.png",
@@ -73,10 +118,56 @@
       "syncDesktopName": true,
       "maintainer": "Amiyo Garai <173474269+A2004-a@users.noreply.github.com>",
       "target": [
-        { "target": "AppImage", "arch": ["x64"] },
-        { "target": "deb", "arch": ["x64"] },
-        { "target": "tar.gz", "arch": ["x64"] }
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
-    }
+    },
+    "extraResources": [
+      {
+        "from": "../mcp",
+        "to": "mcp",
+        "filter": [
+          "*.js",
+          "!test-*.js"
+        ]
+      },
+      {
+        "from": "../THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE"
+      }
+    ],
+    "electronLanguages": [
+      "en",
+      "en-US"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "pdf",
+        "name": "PDF document",
+        "role": "Editor",
+        "rank": "Alternate",
+        "mimeType": "application/pdf"
+      }
+    ]
   }
 }

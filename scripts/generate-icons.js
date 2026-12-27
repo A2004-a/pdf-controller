@@ -6,6 +6,7 @@ const path = require('node:path');
 const { launchBrowser } = require('../mcp/cdp');
 
 const OUT_DIR = path.resolve(__dirname, '..', 'build', 'assets');
+const LOGO = fs.readFileSync(path.resolve(__dirname, '..', 'js', 'core', 'logo.js'), 'utf8');
 const SIZES = [16, 32, 48, 64, 128, 180, 192, 256, 512, 1024];
 const ICO_SIZES = [16, 32, 48, 64, 128, 256];
 
@@ -39,95 +40,10 @@ async function renderIconPngs() {
   const session = await launchBrowser({ headless: true });
   try {
     const results = await session.eval(`(async () => {
-      function draw(size, maskable) {
-        const c = document.createElement('canvas');
-        c.width = size; c.height = size;
-        const g = c.getContext('2d');
-        const r = maskable ? 0 : size * 0.22;
-        const pad = maskable ? 0 : size * 0.04;
-        const w = size - pad * 2;
-        // Rounded gradient background matching PDF Controller brand mark
-        g.save();
-        g.beginPath();
-        g.moveTo(pad + r, pad);
-        g.arcTo(pad + w, pad, pad + w, pad + w, r);
-        g.arcTo(pad + w, pad + w, pad, pad + w, r);
-        g.arcTo(pad, pad + w, pad, pad, r);
-        g.arcTo(pad, pad, pad + w, pad, r);
-        g.closePath();
-        g.clip();
-        const grad = g.createLinearGradient(0, 0, size, size);
-        grad.addColorStop(0, '#0b7a75');
-        grad.addColorStop(1, '#2a5db0');
-        g.fillStyle = grad;
-        g.fillRect(0, 0, size, size);
-        // Subtle inner highlight
-        const hi = g.createRadialGradient(size * 0.25, size * 0.2, 0, size * 0.25, size * 0.2, size * 0.7);
-        hi.addColorStop(0, 'rgba(255,255,255,0.22)');
-        hi.addColorStop(1, 'rgba(255,255,255,0)');
-        g.fillStyle = hi;
-        g.fillRect(0, 0, size, size);
-        g.restore();
-
-        // White folded document glyph
-        const sc = maskable ? 0.82 : 1.0;
-        const ox = size * 0.5, oy = size * 0.5;
-        g.save();
-        g.translate(ox, oy);
-        g.scale(sc, sc);
-        g.translate(-size * 0.5, -size * 0.5);
-
-        const dx = size * 0.28, dy = size * 0.20, dw = size * 0.44, dh = size * 0.60, fold = size * 0.15, rr = size * 0.04;
-        g.fillStyle = '#ffffff';
-        g.shadowColor = 'rgba(0,0,0,0.18)';
-        g.shadowBlur = size * 0.04;
-        g.shadowOffsetY = size * 0.015;
-        g.beginPath();
-        g.moveTo(dx + rr, dy);
-        g.lineTo(dx + dw - fold, dy);
-        g.lineTo(dx + dw, dy + fold);
-        g.lineTo(dx + dw, dy + dh - rr);
-        g.quadraticCurveTo(dx + dw, dy + dh, dx + dw - rr, dy + dh);
-        g.lineTo(dx + rr, dy + dh);
-        g.quadraticCurveTo(dx, dy + dh, dx, dy + dh - rr);
-        g.lineTo(dx, dy + rr);
-        g.quadraticCurveTo(dx, dy, dx + rr, dy);
-        g.closePath();
-        g.fill();
-
-        // Folded corner tint
-        g.shadowColor = 'transparent';
-        g.fillStyle = '#d8efec';
-        g.beginPath();
-        g.moveTo(dx + dw - fold, dy);
-        g.lineTo(dx + dw - fold, dy + fold);
-        g.lineTo(dx + dw, dy + fold);
-        g.closePath();
-        g.fill();
-
-        // Clean teal document lines
-        g.fillStyle = '#0b7a75';
-        const lx = dx + size * 0.08, lh = Math.max(2, size * 0.042), lrad = lh / 2;
-        const bars = [
-          [dy + dh * 0.46, dw * 0.64],
-          [dy + dh * 0.60, dw * 0.64],
-          [dy + dh * 0.74, dw * 0.42]
-        ];
-        for (const [by, bw] of bars) {
-          g.beginPath();
-          g.moveTo(lx + lrad, by);
-          g.arcTo(lx + bw, by, lx + bw, by + lh, lrad);
-          g.arcTo(lx + bw, by + lh, lx, by + lh, lrad);
-          g.arcTo(lx, by + lh, lx, by, lrad);
-          g.arcTo(lx, by, lx + bw, by, lrad);
-          g.closePath();
-          g.fill();
-        }
-        g.restore();
-        return c.toDataURL('image/png').split(',')[1];
-      }
-      const out = { sizes: {}, androidBg: draw(512, true) };
-      for (const s of ${JSON.stringify(SIZES)}) out.sizes[s] = draw(s, false);
+      ${LOGO}
+      const png = c => c.toDataURL('image/png').split(',')[1], out = { sizes: {}, androidBg: png(AppLogo.draw(512, 0, true)) };
+      // macOS expects an empty edge around the 1024 px icon; the others use the space
+      for (const s of ${JSON.stringify(SIZES)}) out.sizes[s] = png(AppLogo.draw(s, s === 1024 ? 100 / 1024 : s <= 32 ? 0 : 0.03));
       return out;
     })()`);
     return results;
@@ -148,5 +64,6 @@ async function renderIconPngs() {
   }
   fs.writeFileSync(path.join(OUT_DIR, 'icon.ico'), buildIco(icoEntries));
   fs.writeFileSync(path.join(OUT_DIR, 'icon-android-512.png'), Buffer.from(data.androidBg, 'base64'));
+  fs.writeFileSync(path.join(OUT_DIR, 'logo.svg'), require('../js/core/logo.js').svg());
   console.log('Generated icons in build/assets/:', fs.readdirSync(OUT_DIR).join(', '));
 })();

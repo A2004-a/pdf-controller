@@ -65,17 +65,17 @@ if(typeof setupDrop !== 'function') return; /* libraries failed to load: the ban
     const box = $('pc-verify'); lastOut = ctx.out || null;
     box.textContent = ''; box.hidden = false; box.className = 'pt-verify ' + v.status;
     const head = el('div', 'pt-v-head'), tx = el('div');
-    head.appendChild(el('div', 'pt-v-ic', v.status === 'pass' ? '✅' : v.status === 'warn' ? '⚠️' : '⛔')).setAttribute('aria-hidden', 'true');
+    head.appendChild(el('div', 'pt-v-ic', v.status === 'pass' ? '✓' : v.status === 'warn' ? '!' : '✕')).setAttribute('aria-hidden', 'true');
     tx.appendChild(el('div', 'pt-v-title', v.status === 'pass' ? 'Verified: the new password works' : v.status === 'warn' ? 'New password set, with a few notes' : 'The check failed, nothing was downloaded'));
     tx.appendChild(el('div', 'pt-v-meta', ctx.name + ' · ' + ctx.pages + (ctx.pages === 1 ? ' page' : ' pages') + ' · ' + formatBytes(ctx.before) + ' → ' + formatBytes(ctx.after)));
     head.appendChild(tx); box.appendChild(head);
     const ul = el('ul', 'pt-v-list');
     v.checks.forEach(k => { const li = el('li', k.s); li.appendChild(el('b', null, k.s === 'ok' ? '✓' : k.s === 'warn' ? '!' : '✕')); li.appendChild(el('span', null, k.t)); ul.appendChild(li); });
     box.appendChild(ul);
-    if(ctx.cleared) box.appendChild(el('div', 'pt-v-note', '🧼 All password boxes are now empty. Your original file was not changed. Make sure you saved the new password: there is no way to recover it.'));
+    if(ctx.cleared) box.appendChild(el('div', 'pt-v-note', 'All password boxes are now empty. Your original file was not changed. Make sure you saved the new password: there is no way to recover it.'));
     const row = el('div', 'pt-v-btns');
     if(ctx.out){
-      const again = el('button', 'pt-mini', '⬇ Download again'); again.type = 'button';
+      const again = el('button', 'pt-mini', 'Download again'); again.type = 'button';
       again.addEventListener('click', () => {
         if(!lastOut) return;
         const url = URL.createObjectURL(new Blob([lastOut], { type:'application/pdf' }));

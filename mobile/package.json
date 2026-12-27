@@ -1,6 +1,6 @@
 {
   "name": "pdf-controller-mobile",
-  "version": "1.0.0",
+  "version": "2.4.0",
   "description": "Android (.apk / .aab) Capacitor build wrapper for PDF Controller.",
   "author": "Amiyo Garai",
   "license": "MIT",

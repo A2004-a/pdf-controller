@@ -143,7 +143,7 @@ if(window.__pdfcMissing) return;
     const nf=R.filter(r=>r.st==='fail').length,nw=R.filter(r=>r.st==='warn').length;
     const h=document.createElement('div');h.style.cssText='font-weight:700;margin-bottom:8px';h.textContent='Preflight: '+nf+' problem(s), '+nw+' warning(s)';box.appendChild(h);
     R.forEach(r=>{const d=document.createElement('div');d.style.cssText='padding:6px 0;border-top:1px solid rgba(128,128,128,.25)';
-      const t=document.createElement('div');t.textContent=(r.st==='ok'?'✅ ':r.st==='fail'?'❌ ':'⚠️ ')+r.t;d.appendChild(t);
+      const t=document.createElement('div');t.textContent=(r.st==='ok'?'✓ ':r.st==='fail'?'✕ ':'! ')+r.t;d.appendChild(t);
       if(r.d){const q=document.createElement('div');q.style.cssText='font-size:.88em;opacity:.75;margin-left:1.7em';q.textContent=r.d;d.appendChild(q);}box.appendChild(d);});
     const b=document.createElement('button');b.type='button';b.className='clear-btn';b.style.marginTop='10px';b.textContent='Download report (.txt)';
     b.onclick=()=>{const t='Preflight report'+(file?' for '+file.name:'')+'\n\n'+R.map(r=>(r.st==='ok'?'[OK]   ':r.st==='fail'?'[FAIL] ':'[WARN] ')+r.t+(r.d?' - '+r.d:'')).join('\n');download(new TextEncoder().encode(t),(file?file.name.replace(/\.pdf$/i,''):'document')+'-preflight.txt','text/plain','pp-status');};

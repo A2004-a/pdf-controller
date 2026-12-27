@@ -3,7 +3,7 @@
 window.addEventListener('load',function(){
   [].forEach.call(document.querySelectorAll('.panel .row>label[for]'),function(l){
     var c=l.nextElementSibling;
-    if(c&&c.id===l.htmlFor&&!l.querySelector('input,select')&&(c.tagName==='SELECT'||(c.tagName==='INPUT'&&c.type==='text'))){l.classList.add('ux-lbl');c.classList.add('ux-ctl');}
+    if(c&&c.id===l.htmlFor&&!l.querySelector('input,select')&&(c.tagName==='SELECT'||(c.tagName==='INPUT'&&c.type==='text'))){l.classList.add('ux-lbl');c.classList.add('ux-ctl');if(l.parentNode.classList.contains('row')&&getComputedStyle(l.parentNode).display==='flex'){var w=document.createElement('span');w.className='ux-pair';l.parentNode.insertBefore(w,l);w.appendChild(l);w.appendChild(c);}}
   });
   [].forEach.call(document.querySelectorAll('.panel'),function(p){
     if(p.id==='pdf2office')return;

@@ -2,7 +2,7 @@
 /* Step 15: Self-test (Preferences → Run self-test) */
 (function(){
   var box=document.getElementById('pf-box'),act=box&&box.querySelector('.pf-act');if(!box||!act)return;
-  var b=document.createElement('button');b.type='button';b.id='pf-stbtn';b.textContent='🩺 Run self-test';b.style.marginTop='12px';
+  var b=document.createElement('button');b.type='button';b.id='pf-stbtn';b.textContent='Run self-test';b.style.marginTop='12px';
   var out=document.createElement('div');out.id='pf-st';out.setAttribute('aria-live','polite');
   box.insertBefore(b,act);box.insertBefore(out,act);
   function line(ok,t){var d=document.createElement('div');d.className=ok?'ok':'bad';d.textContent=t;out.appendChild(d);return ok;}

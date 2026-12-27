@@ -15,7 +15,7 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&back.classList.contains('open'))close();});
   function render(){
     var a=ld();box.textContent='';
-    var h=document.createElement('h3'),t=document.createElement('span');t.textContent='🕘 Last tasks';h.appendChild(t);
+    var h=document.createElement('h3'),t=document.createElement('span');t.textContent='Last tasks';h.appendChild(t);
     var x=document.createElement('button');x.type='button';x.textContent='Close';x.onclick=close;h.appendChild(x);box.appendChild(h);
     if(!a.length){var e=document.createElement('p');e.textContent='No tasks yet. Files you create will be listed here.';box.appendChild(e);return;}
     var day='';

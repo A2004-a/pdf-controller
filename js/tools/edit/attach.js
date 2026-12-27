@@ -61,7 +61,7 @@ if(window.__pdfcMissing) return;
 (function(){
   const $=id=>document.getElementById(id);let file=null,doc=null,dirty=false,slot={},pslot={},loadSeq=0;
   const enc=e=>/encrypt/i.test(String(e&&(e.name||e.message)));
-  const icon=m=>/^audio/.test(m)?'🎵':/^video/.test(m)?'🎬':/^image/.test(m)?'🖼️':'📄';
+  const icon=m=>/^audio/.test(m)?'Audio':/^video/.test(m)?'Video':/^image/.test(m)?'Image':'File';
   const sz=n=>n?formatBytes(n):'';
   function refresh(){const l=$('at-list');l.textContent='';const items=PDFAtt.list(PDFLib,doc);
     $('at-count').textContent=items.length?items.length+' attachment(s) in this PDF.':'This PDF has no attachments.';

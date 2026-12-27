@@ -149,7 +149,7 @@ if(window.__pdfcMissing) return;
     h.textContent=nf?'PDF/A check: '+nf+' problem'+(nf>1?'s':'')+' found, '+ok+' of '+R.length+' checks passed':'PDF/A check: '+ok+' of '+R.length+' checks passed'+(nw?' ('+nw+' note)':'');
     box.appendChild(h);
     R.forEach(r=>{const d=document.createElement('div');d.style.cssText='padding:6px 0;border-top:1px solid rgba(128,128,128,.25)';
-      const t=document.createElement('div');t.textContent=(r.st==='ok'?'✅ ':r.st==='fail'?'❌ ':'⚠️ ')+r.t;box.appendChild(d);d.appendChild(t);
+      const t=document.createElement('div');t.textContent=(r.st==='ok'?'✓ ':r.st==='fail'?'✕ ':'! ')+r.t;box.appendChild(d);d.appendChild(t);
       if(r.d){const q=document.createElement('div');q.style.cssText='font-size:.88em;opacity:.75;margin-left:1.7em';q.textContent=r.d;d.appendChild(q);}});
     const n=document.createElement('div');n.style.cssText='font-size:.85em;opacity:.75;margin-top:8px';
     n.textContent='This is the app\'s own check of the main PDF/A rules. It is not the official veraPDF validator, so for legal archiving also run veraPDF.';box.appendChild(n);

@@ -110,7 +110,7 @@ const PdfVerify = (function(){
     lastOut = c.out || null;
     box.textContent = ''; box.hidden = false; box.className = 'pt-verify ' + v.status;
     const head = el('div', 'pt-v-head'), tx = el('div');
-    head.appendChild(el('div', 'pt-v-ic', v.status === 'pass' ? '✅' : v.status === 'warn' ? '⚠️' : '⛔')).setAttribute('aria-hidden', 'true');
+    head.appendChild(el('div', 'pt-v-ic', v.status === 'pass' ? '✓' : v.status === 'warn' ? '!' : '✕')).setAttribute('aria-hidden', 'true');
     tx.appendChild(el('div', 'pt-v-title', v.status === 'pass' ? 'Verified: your PDF is protected' : v.status === 'warn' ? 'Protected, with a few notes' : 'The check failed, nothing was downloaded'));
     const fmt = (typeof formatBytes === 'function') ? formatBytes : (n => Math.round(n / 1024) + ' KB');
     tx.appendChild(el('div', 'pt-v-meta', c.name + ' · ' + c.pages + (c.pages === 1 ? ' page' : ' pages') + ' · ' + fmt(c.before) + ' → ' + fmt(c.after)));
@@ -119,13 +119,13 @@ const PdfVerify = (function(){
     v.checks.forEach(k => { const li = el('li', k.s); li.appendChild(el('b', null, k.s === 'ok' ? '✓' : k.s === 'warn' ? '!' : '✕')); li.appendChild(el('span', null, k.t)); ul.appendChild(li); });
     box.appendChild(ul);
     if(c.cleared){
-      box.appendChild(el('div', 'pt-v-note', '🧼 The password boxes on this page are now empty. ' + (c.pwOn ? 'Make sure you saved your password: there is no way to recover it.' : '')));
+      box.appendChild(el('div', 'pt-v-note', 'The password boxes on this page are now empty. ' + (c.pwOn ? 'Make sure you saved your password: there is no way to recover it.' : '')));
     } else if(v.status === 'fail'){
       box.appendChild(el('div', 'pt-v-note warn', 'Nothing was saved. Try again, or choose a different file. If it keeps failing, please report it.'));
     }
     const row = el('div', 'pt-v-btns');
     if(c.out){
-      const again = el('button', 'pt-mini', '⬇ Download again'); again.type = 'button';
+      const again = el('button', 'pt-mini', 'Download again'); again.type = 'button';
       again.addEventListener('click', () => saveAgain(c.name)); row.appendChild(again);
     }
     const next = el('button', 'pt-mini', c.out ? '＋ Protect another file' : 'Close'); next.type = 'button';
