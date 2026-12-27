@@ -1,0 +1,116 @@
+/* PDF Controller — Design Tokens, Themes & Base Styles */
+  :root{
+    --ink:#1b2430;
+    --paper:#f4f7f6;
+    --paper-dim:#e6ece9;
+    --line:#d5ddd9;
+    --accent:#0b7a75;
+    --accent-dim:#d8efec;
+    --accent-glow:rgba(11,122,117,0.15);
+    --good:#2e7d56;
+    --good-dim:#dff2e8;
+    --info:#2563eb;
+    --info-dim:#dbeafe;
+    --muted:#5c6470;
+    --card-bg:#ffffff;
+    --shadow-1:rgba(27,36,48,0.06);
+    --shadow-2:rgba(27,36,48,0.10);
+    --go-disabled:#c4cdc9;
+    --go-hover:#085f5b;
+    --footer-fg:#8a949c;
+    --banner-fg:#0c3f3c;
+    --diff-add-bg:#dff0e4;
+    --diff-add-fg:#204a33;
+    --diff-remove-bg:#f6ded3;
+    --diff-remove-fg:#7a2e17;
+    --diff-remove-strike:#c07a5c;
+    --diff-same-fg:#7c8390;
+    --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --radius: 8px;
+  }
+  :root[data-theme="dark"]{
+    --ink:#f1ede4;
+    --paper:#12161f;
+    --paper-dim:#1c222c;
+    --line:#313947;
+    --accent:#3fb8af;
+    --accent-dim:#16363a;
+    --accent-glow:rgba(63,184,175,0.2);
+    --good:#52c48a;
+    --good-dim:#1a3828;
+    --info:#60a5fa;
+    --info-dim:#1e293b;
+    --muted:#9ba3b0;
+    --card-bg:#181d26;
+    --shadow-1:rgba(0,0,0,0.4);
+    --shadow-2:rgba(0,0,0,0.3);
+    --go-disabled:#3f4756;
+    --go-hover:#5cccc3;
+    --footer-fg:#6b7280;
+    --banner-fg:#cdeeea;
+    --diff-add-bg:#1a3828;
+    --diff-add-fg:#a3e6be;
+    --diff-remove-bg:#3d2218;
+    --diff-remove-fg:#f4b89e;
+    --diff-remove-strike:#d98f6b;
+    --diff-same-fg:#8b93a3;
+  }
+
+  *, *::before, *::after{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family: var(--sans);
+    line-height:1.5;
+    transition: background .2s, color .2s;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* Native controls & scrollbars follow the theme */
+  :root{
+    color-scheme:light;
+    --scrollbar-track:var(--paper-dim);
+    --scrollbar-thumb:#8a9691;
+    scrollbar-color:var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --scrollbar-track:#181d26;
+    --scrollbar-thumb:#5b6677;
+  }
+  html{
+    accent-color:var(--accent);
+    caret-color:var(--accent);
+  }
+  ::selection{
+    background:var(--accent-dim);
+    color:var(--ink);
+  }
+  :focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+  @supports not (scrollbar-color: auto){
+    ::-webkit-scrollbar{ width:10px; height:10px; }
+    ::-webkit-scrollbar-track{ background:var(--scrollbar-track); }
+    ::-webkit-scrollbar-thumb{ background:var(--scrollbar-thumb); border-radius:999px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:.01ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.01ms !important;
+      scroll-behavior:auto !important;
+    }
+  }
+
+
+/* WCAG contrast & accessible focus helpers */
+  /* WCAG contrast: filled accent buttons reach 4.5:1 in both themes */
+  :root{--accent-strong:#085f5b}
+  :root[data-theme="dark"]{--accent-strong:#3fb8af}
+  .go,.cat-pill.active,.an-bar button.on,.rc-btn.primary,#dl-fab,#protect .pt-modes button.on,#protect .pt-eye[aria-pressed=true]{background:var(--accent-strong)}
+  .cat-pill.active,.an-bar button.on,.rc-btn.primary{border-color:var(--accent-strong)}
+  :root[data-theme="dark"] .go:not(:disabled),:root[data-theme="dark"] .cat-pill.active:not(:disabled),:root[data-theme="dark"] .an-bar button.on:not(:disabled),:root[data-theme="dark"] .rc-btn.primary:not(:disabled),:root[data-theme="dark"] #dl-fab:not(:disabled),:root[data-theme="dark"] #protect .pt-modes button.on:not(:disabled),:root[data-theme="dark"] #protect .pt-eye[aria-pressed=true]:not(:disabled){color:#12161f}

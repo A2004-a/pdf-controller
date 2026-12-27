@@ -1,0 +1,8 @@
+[mcp_servers.pdf-controller]
+command = "node"
+args = ["./mcp/server.js"]
+startup_timeout_sec = 20
+tool_timeout_sec = 120
+
+[mcp_servers.pdf-controller.env]
+PDFC_HEADLESS = "1"

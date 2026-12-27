@@ -1,0 +1,501 @@
+/* PDF Controller — Shared UI Components */
+  /* Drag and Drop Zone */
+  .drop{
+    border:2px dashed var(--line);
+    border-radius:var(--radius);
+    padding:2.2rem 1.2rem;
+    text-align:center;
+    font-size:.92rem;
+    color:var(--muted);
+    cursor:pointer;
+    background:var(--paper-dim);
+    transition: border-color .15s, background .15s, transform .15s;
+  }
+  .drop.drag{
+    border-color:var(--accent);
+    background:var(--accent-dim);
+    transform:scale(0.99);
+  }
+  .drop:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
+  }
+  .drop input{ display:none; }
+  .drop strong{ color:var(--ink); }
+  .drop .drop-icon{
+    font-size:2rem;
+    display:block;
+    margin-bottom:0.4rem;
+  }
+
+  /* File Lists */
+  ul.filelist{
+    list-style:none;
+    margin:1.2rem 0 0;
+    padding:0;
+    font-size:.86rem;
+  }
+  ul.filelist li{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:.8rem;
+    padding:.6rem .8rem;
+    border:1px solid var(--line);
+    background:var(--paper-dim);
+    border-radius:6px;
+    margin-bottom:.5rem;
+    cursor:grab;
+    transition: background .15s;
+  }
+  ul.filelist li.drag-over{
+    border-color:var(--accent);
+    background:var(--accent-dim);
+  }
+  ul.filelist li span.name{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    flex:1;
+    font-weight:500;
+  }
+  ul.filelist li .btn-group{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    flex-shrink:0;
+  }
+  ul.filelist li button{
+    border:1px solid var(--line);
+    background:var(--card-bg);
+    color:var(--ink);
+    border-radius:4px;
+    cursor:pointer;
+    font-size:.85rem;
+    padding:.25rem .5rem;
+    transition: all .15s;
+  }
+  ul.filelist li button:hover:not(:disabled){
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+  ul.filelist li button.danger-btn:hover:not(:disabled){
+    border-color:#ef4444;
+    color:#ef4444;
+  }
+  ul.filelist li button:disabled{
+    color:var(--line);
+    cursor:default;
+    opacity:0.5;
+  }
+
+  /* Controls & Inputs */
+  .row{
+    display:flex;
+    gap:.9rem;
+    align-items:center;
+    margin-top:1.1rem;
+    flex-wrap:wrap;
+    font-size:.86rem;
+  }
+  .row label{
+    color:var(--muted);
+    font-weight:500;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+  }
+  select, input[type=text], input[type=number], input[type=password], textarea{
+    font-family: inherit;
+    font-size:.88rem;
+    padding:.5rem .65rem;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--card-bg);
+    color:var(--ink);
+    transition: border-color .15s;
+  }
+  select:focus, input[type=text]:focus, input[type=number]:focus, textarea:focus{
+    outline:none;
+    border-color:var(--accent);
+  }
+  textarea{
+    width:100%;
+    min-height:160px;
+    resize:vertical;
+    line-height:1.5;
+  }
+
+  /* Action Buttons */
+  .btn-cluster{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:1.5rem;
+  }
+  .go{
+    background:var(--accent);
+    color:#ffffff;
+    border:none;
+    padding:.7rem 1.5rem;
+    border-radius:6px;
+    font-family: inherit;
+    font-weight:600;
+    font-size:.92rem;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition: background .15s, opacity .15s, transform .1s;
+    box-shadow:0 2px 6px var(--accent-glow);
+  }
+  .go:hover:not(:disabled){
+    background:var(--go-hover);
+    transform:translateY(-1px);
+  }
+  .go:active:not(:disabled){ transform:translateY(0); }
+  .go:disabled{
+    background:var(--go-disabled);
+    cursor:not-allowed;
+    box-shadow:none;
+  }
+  .go.busy{ opacity:.7; cursor:wait; }
+  /* Step 13: progress label + cancel button */
+  .prog-label{
+    display:none;
+    margin-top:.35rem;
+    font-size:.8rem;
+    color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .prog-label.show{ display:block; }
+  .cancel-btn{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:.65rem 1.1rem;
+    border-radius:6px;
+    font-family:inherit;
+    font-size:.86rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .cancel-btn[hidden]{ display:none; }
+  .cancel-btn:hover:not(:disabled){ border-color:#b91c1c; color:#b91c1c; }
+  .cancel-btn:disabled{ opacity:.6; cursor:wait; }
+  :root[data-theme="dark"] .cancel-btn:hover:not(:disabled){ border-color:#fca5a5; color:#fca5a5; }
+  .clear-btn{
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:.65rem 1.2rem;
+    border-radius:6px;
+    font-family: inherit;
+    font-size:.86rem;
+    font-weight:500;
+    cursor:pointer;
+    transition: all .15s;
+  }
+  .clear-btn:hover{
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+
+  /* Status and Progress */
+  .status{
+    margin-top:1.1rem;
+    font-size:.88rem;
+    color:var(--muted);
+    min-height:1.2em;
+    line-height:1.4;
+  }
+  .status.ok{
+    color:var(--good);
+    font-weight:600;
+    background:var(--good-dim);
+    padding:8px 12px;
+    border-radius:6px;
+  }
+  .status.err{
+    color:#b91c1c;
+    font-weight:600;
+    background:var(--diff-remove-bg);
+    padding:8px 12px;
+    border-radius:6px;
+  }
+  :root[data-theme="dark"] .status.err{ color:#fca5a5; }
+  /* Step 12: file-check notice under each drop zone */
+  .drop-note{
+    display:none;
+    margin:.55rem 0 0;
+    padding:.5rem .75rem;
+    border-radius:6px;
+    font-size:.82rem;
+    line-height:1.45;
+    border:1px solid var(--line);
+    background:var(--paper-dim);
+    color:var(--muted);
+  }
+  .drop-note.show{ display:block; }
+  .drop-note.err{ background:var(--diff-remove-bg); color:var(--diff-remove-fg); border-color:transparent; font-weight:600; }
+  .drop-note.warn{ background:var(--accent-dim); color:var(--banner-fg); border-color:rgba(11,122,117,.25); }
+  .drop-note ul{ margin:.25rem 0 0; padding-left:1.1rem; }
+  /* Step 14: result card shown after every download */
+  .result-card{
+    margin-top:.7rem;
+    padding:.75rem .9rem;
+    border:1px solid var(--line);
+    border-left:4px solid var(--good);
+    border-radius:var(--radius);
+    background:var(--card-bg);
+    box-shadow:0 1px 3px var(--shadow-1);
+    font-size:.88rem;
+    display:flex;
+    flex-wrap:wrap;
+    gap:.35rem .9rem;
+    align-items:center;
+  }
+  .result-card .rc-name{ font-weight:700; word-break:break-all; flex:1 1 220px; }
+  .result-card .rc-size{ color:var(--muted); font-variant-numeric:tabular-nums; }
+  .result-card .rc-delta{ flex-basis:100%; color:var(--good); font-weight:600; font-size:.84rem; }
+  .result-card .rc-delta.up{ color:var(--muted); font-weight:500; }
+  .result-card .rc-note{ flex-basis:100%; color:var(--muted); font-size:.78rem; }
+  .result-card .manual-link{ margin-top:0; font-size:.84rem; }
+  .manual-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:.45rem;
+    color:var(--accent);
+    font-weight:600;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+  progress{
+    width:100%;
+    margin-top:.8rem;
+    height:8px;
+    border-radius:4px;
+    overflow:hidden;
+    accent-color:var(--accent);
+    display:none;
+  }
+
+  /* Image & Thumbnail Grids */
+  .thumbs{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(100px,1fr));
+    gap:.75rem;
+    margin-top:1.2rem;
+  }
+  .thumbs img{
+    width:100%;
+    aspect-ratio:3/4;
+    object-fit:cover;
+    border:1px solid var(--line);
+    border-radius:4px;
+    background:var(--paper-dim);
+    box-shadow:0 1px 3px var(--shadow-1);
+  }
+  .organize-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+    gap:.8rem;
+    margin-top:1.2rem;
+  }
+  .organize-card{
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--card-bg);
+    padding:.5rem;
+    text-align:center;
+    font-size:.78rem;
+    cursor:grab;
+    transition: all .15s;
+  }
+  .organize-card.drag-over{
+    border-color:var(--accent);
+    background:var(--accent-dim);
+  }
+  .organize-card.removed{ opacity:.35; }
+  .organize-card{ position:relative; }
+  .organize-card.drop-target{ border-color:var(--accent); background:var(--accent-dim); }
+  .organize-card.dragging, ul.filelist li.dragging{ opacity:.5; }
+  ul.filelist li.drop-target{ border-color:var(--accent); background:var(--accent-dim); }
+  /* Step 15: touch drag handle (shown on touch screens), thumbnails, hints */
+  .drag-handle{
+    display:none;
+    align-items:center;
+    justify-content:center;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+    cursor:grab;
+    font-size:1.1rem;
+    line-height:1;
+    min-width:34px;
+    min-height:34px;
+    color:var(--muted);
+    border-radius:6px;
+    flex-shrink:0;
+  }
+  @media (pointer:coarse){ .drag-handle{ display:inline-flex; } }
+  .organize-card .drag-handle{
+    position:absolute; top:.6rem; left:.6rem;
+    background:var(--card-bg); border:1px solid var(--line);
+    box-shadow:0 1px 3px var(--shadow-2);
+    min-width:32px; min-height:32px;
+  }
+  .fl-thumb{
+    width:34px; height:44px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--line); border-radius:3px;
+    background:#fff; object-fit:cover; font-size:.9rem; color:var(--muted);
+  }
+  .fl-summary{ margin:.2rem 0 .6rem; font-size:.82rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .hint{ margin:.35rem 0 0; font-size:.82rem; color:var(--muted); min-height:1.2em; }
+  .hint.ok{ color:var(--good); font-weight:600; }
+  .hint.err{ color:#b91c1c; font-weight:600; }
+  :root[data-theme="dark"] .hint.err{ color:#fca5a5; }
+
+/* Command palette & search (Step 1) */
+  /* ===== Step 1: command palette & search ===== */
+  .kit-search{display:flex;justify-content:center;margin:0 auto 14px;max-width:1100px;padding:0 12px}
+  .kit-search button{display:flex;align-items:center;gap:10px;width:100%;max-width:520px;padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card-bg);color:var(--muted);font:inherit;cursor:pointer;text-align:left}
+  .kit-search button:hover{border-color:var(--accent)}
+  .kit-search kbd,#cp-box kbd{margin-left:auto;font:11px var(--mono);border:1px solid var(--line);border-radius:4px;padding:1px 6px;background:var(--paper-dim);color:var(--muted)}
+  #cp-back{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:9999}
+  #cp-back.open{display:flex}
+  #cp-box{width:min(560px,92vw);background:var(--card-bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px var(--shadow-2);overflow:hidden}
+  #cp-input{width:100%;box-sizing:border-box;padding:14px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:16px var(--sans);outline:none}
+  #cp-list{max-height:50vh;overflow:auto;margin:0;padding:6px;list-style:none}
+  #cp-list li{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;cursor:pointer}
+  #cp-list li.sel{background:var(--accent-dim)}
+  #cp-list small{margin-left:auto;color:var(--muted)}
+  #cp-empty{padding:16px;color:var(--muted);display:none}
+
+  .crop-wrap{position:relative;display:none;margin:12px 0;padding:14px;overflow:hidden;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper-dim);line-height:0}
+  .crop-inner{position:relative;margin:0 auto;line-height:0}
+  .crop-inner canvas{display:block;background:#fff}
+  #crop-dimclip{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  #crop-dim{position:absolute;box-shadow:0 0 0 9999px rgba(0,0,0,.5)}
+  #crop-box{position:absolute;box-sizing:border-box;cursor:move;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  .crop-grid{display:grid;grid-template-columns:repeat(4,minmax(70px,1fr));gap:8px;margin:8px 0}
+  .crop-grid input{width:100%;box-sizing:border-box}
+
+/* Accessibility & mobile polish (Step 10) */
+  /* ===== Step 10: accessibility & mobile polish ===== */
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media (max-width:640px){
+    nav#tabs button,.cat-pill,.go,.row select,.row input[type=text],.row input[type=number]{min-height:42px}
+    nav#tabs button{flex:0 0 auto}
+    header h1{font-size:1.4rem}
+    .card{padding:14px}
+    .an-bar button,.wf-head button{min-height:38px}
+  }
+
+
+/* Install app & Download center (Steps 41-42) */
+  /* ===== Step 41: install as an app ===== */
+  .hdr-actions{position:absolute;top:1.2rem;right:1.4rem;display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+  .hdr-actions .theme-toggle{position:static;margin:0;min-height:36px}
+  .hdr-actions [hidden]{display:none}
+  @media (max-width:640px){ .hdr-actions{position:static;justify-content:center;margin-top:.9rem} }
+  body.dragging-file::after{content:"Drop PDF to load it into the open tool";position:fixed;inset:12px;border:3px dashed var(--accent);border-radius:14px;background:rgba(11,122,117,.12);color:var(--accent);display:flex;align-items:center;justify-content:center;font:600 18px var(--sans);z-index:9998;pointer-events:none}
+
+  /* ===== Step 42: download center ===== */
+  .result-card .rc-actions{ flex-basis:100%; display:flex; flex-wrap:wrap; gap:.4rem; }
+  .rc-btn{ min-height:36px; padding:.35rem .8rem; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); font:600 .84rem var(--sans); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+  .rc-btn:hover{ border-color:var(--accent); color:var(--accent); }
+  .rc-btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .rc-btn.primary:hover{ background:var(--go-hover); color:#fff; }
+  .rc-btn:focus-visible,#dl-fab:focus-visible{ outline:3px solid var(--info); outline-offset:2px; }
+  @media (pointer:coarse){ .rc-btn{ min-height:44px; } }
+  #dl-fab{ position:fixed; right:max(14px,env(safe-area-inset-right)); bottom:max(14px,env(safe-area-inset-bottom)); z-index:9990; min-height:44px; padding:.5rem 1rem; border:0; border-radius:24px; background:var(--accent); color:#fff; font:600 .9rem var(--sans); cursor:pointer; box-shadow:0 4px 16px var(--shadow-2); }
+  #dl-fab[hidden],#dl-panel[hidden]{ display:none; }
+  #dl-panel{ position:fixed; right:max(14px,env(safe-area-inset-right)); bottom:calc(max(14px,env(safe-area-inset-bottom)) + 54px); z-index:9991; width:min(94vw,440px); max-height:min(70vh,520px); display:flex; flex-direction:column; background:var(--card-bg); color:var(--ink); border:1px solid var(--line); border-radius:14px; box-shadow:0 12px 40px var(--shadow-2); }
+  #dl-panel h2{ margin:0; padding:.85rem 1rem .5rem; font-size:1.02rem; }
+  #dl-list{ list-style:none; margin:0; padding:0 .6rem; overflow:auto; flex:1 1 auto; }
+  #dl-list li{ padding:.6rem .4rem; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:.3rem .6rem; align-items:center; }
+  #dl-list .dl-name{ flex:1 1 180px; font-weight:600; font-size:.88rem; word-break:break-all; }
+  #dl-list .dl-meta{ color:var(--muted); font-size:.78rem; font-variant-numeric:tabular-nums; }
+  #dl-list .dl-row{ flex-basis:100%; display:flex; flex-wrap:wrap; gap:.35rem; }
+  #dl-foot{ padding:.7rem 1rem .9rem; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; font-size:.84rem; }
+  #dl-foot label{ display:flex; align-items:center; gap:.4rem; flex-basis:100%; color:var(--muted); }
+  #dl-foot input{ width:18px; height:18px; accent-color:var(--accent); }
+  #dl-toast{ position:fixed; left:50%; bottom:max(76px,calc(env(safe-area-inset-bottom) + 70px)); transform:translateX(-50%); z-index:10002; max-width:min(92vw,460px); background:var(--ink); color:var(--paper); padding:.65rem 1rem; border-radius:10px; font:500 .88rem var(--sans); display:flex; gap:.8rem; align-items:center; box-shadow:0 6px 24px var(--shadow-2); }
+  #dl-toast[hidden]{ display:none; }
+  #dl-toast button{ border:0; background:transparent; color:var(--accent-dim); font:700 .88rem var(--sans); cursor:pointer; text-decoration:underline; min-height:32px; }
+
+/* Shared audit fixes (wide selects & keyboard hints) */
+  /* audit fixes: no overflow of wide selects on phones; keyboard hint never wraps / hidden on touch */
+  select{max-width:100%}
+  .kit-search kbd,#cp-box kbd{white-space:nowrap}
+  @media (max-width:640px),(pointer:coarse){.kit-search kbd{display:none}}
+  .hint.warn{color:var(--accent)}
+
+/* Spacing polish (Step 78) */
+/* spacing for buttons that sit straight under a field or drop zone (Classic tabs layout, phones) */
+.panel .card>.go,.panel .card>.clear-btn{margin-top:.9rem}
+.panel .card>.go{min-height:48px;justify-content:center}
+.panel .card>.go+.clear-btn{margin-left:.5rem}
+.panel .drop{min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center;flex-wrap:wrap;gap:4px}
+@media(min-width:641px){.panel .ux-why{text-align:left}}
+@media(max-width:640px){
+.panel .card>.go,.panel .card>.clear-btn{width:100%}
+.panel .card>.go+.clear-btn{margin-left:0}
+#pjs .row>label:first-child{min-width:100%}
+#pjs .row select,#pjs .row input[type=text]{width:100%}
+#pjs textarea{font-size:14px;min-height:170px}
+#pjs .pjs-actions button{flex:1 1 30%}
+#pjs .pjs-actions .go{flex:1 1 100%}
+}
+#stamp .stp-page{touch-action:pan-y pinch-zoom}
+#stamp .stp-nav button{min-width:44px;min-height:40px}
+#stamp .stp-right input[type=range]{flex:1 1 140px;min-width:0}
+#stamp .stp-right .row{margin:.35rem 0}
+body.pkshell.sw #pk-sidetitle{font-size:24px;overflow-wrap:anywhere}
+@media(max-width:400px){.pk-logo{font-size:21px;gap:6px}.pk-logo svg{width:26px;height:26px}}
+@media(max-width:640px){
+.panel .row>label:has(>select),.panel .row>label:has(>input[type=text]),.panel .row>label:has(>input[type=number]),.panel .row>label:has(>input[type=password]){display:flex;flex-direction:column;align-items:stretch;gap:.35rem;width:100%}
+.panel .row>label>select,.panel .row>label>input[type=text],.panel .row>label>input[type=number],.panel .row>label>input[type=password]{width:100%;max-width:100%;box-sizing:border-box;margin:0}
+}
+.pk-trow{display:flex;align-items:stretch;gap:6px;margin:0 0 6px}
+.pk-trow .pk-li{flex:1;min-width:0}
+.pk-tx{flex:none;width:46px;border:1px solid var(--pk-line);background:var(--pk-tile);color:inherit;border-radius:14px;font:inherit;font-size:16px;cursor:pointer}
+.pk-tx:hover,.pk-tx:focus-visible{background:rgba(179,38,30,.12);color:#b3261e}
+
+/* Shared tool layout & UX helpers (Step 64) */
+/* Step 64: shared layout fixes for every tool (layout only) */
+.panel .status:empty,.panel .drop-note:not(.show):empty{margin:0!important;padding:0!important;min-height:0!important;border-width:0!important}
+.panel .drop.ux-has{min-height:0!important;padding-top:.9rem!important;padding-bottom:.9rem!important}
+.panel .ux-why{font-size:.8rem;color:var(--muted);text-align:center;margin-top:.45rem;grid-column:1/-1}
+.panel .ux-why[hidden]{display:none}
+@media (max-width:640px){
+  .panel input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),.panel select,.panel textarea{font-size:16px!important}
+  .panel .row>input[type=text]:not(.ux-ctl){flex:1 1 220px!important;width:auto!important}
+  #askpdf :has(>#ask-q){flex-wrap:wrap}
+  #askpdf #ask-q{flex:1 1 100%!important;min-width:0}
+  .panel .row>select,.panel .row>input[type=text]{min-height:46px;max-width:100%}
+  .panel .row>.ux-lbl{flex:0 0 100%;margin-bottom:-.5rem}
+  .panel .row>.ux-ctl{flex:1 1 100%!important;width:100%!important;min-width:0;box-sizing:border-box}
+}
+
+/* Touch targets, brand inputs & readable disabled/selected states (Steps 52-54) */
+/* Step 52: easier tapping on phones and tablets, brand-coloured checkboxes, radios and sliders */
+input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--accent)}
+@media (pointer:coarse){
+  input[type=checkbox],input[type=radio]{width:22px;height:22px;min-width:22px;margin:4px 8px 4px 0;flex:none}
+  input[type=range]{height:32px;min-height:32px}
+  input[type=color]{min-height:40px;min-width:56px}
+}
+/* Step 53: keep the greyed-out action buttons readable (light theme) */
+:root:not([data-theme="dark"]) .go:disabled,:root:not([data-theme="dark"]) button.go[disabled]{background:#d5ddd9;color:#44514d;opacity:1}
+/* Step 54: readable greyed-out and selected buttons in both themes */
+:root:not([data-theme="dark"]) .go:disabled,:root:not([data-theme="dark"]) button.go[disabled]{color:#44514d!important}
+:root[data-theme="dark"] .go:disabled,:root[data-theme="dark"] button.go[disabled]{background:#3f4756!important;color:#d3dae4!important;opacity:1}
+:root[data-theme="dark"] #measure .ms-mode.on{color:#06201e}
+:root[data-theme="dark"] #pdfa-check,:root[data-theme="dark"] #std-check,:root[data-theme="dark"] #pp-check{color:#fff!important}

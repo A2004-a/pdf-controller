@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "pdf-controller": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["./mcp/server.js"],
+      "env": {
+        "PDFC_HEADLESS": "1"
+      }
+    }
+  }
+}

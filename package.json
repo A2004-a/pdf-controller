@@ -1,0 +1,40 @@
+{
+  "name": "pdf-controller",
+  "version": "1.0.0",
+  "description": "100% client-side PDF toolkit (55 active tools, zero uploads, zero build step) with a full-control zero-dependency stdio MCP server.",
+  "homepage": "https://a2004-a.github.io/pdf-controller/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/A2004-a/pdf-controller.git"
+  },
+  "bugs": {
+    "url": "https://github.com/A2004-a/pdf-controller/issues"
+  },
+  "license": "MIT",
+  "author": "Amiyo Garai",
+  "keywords": [
+    "pdf",
+    "pdf-tools",
+    "client-side",
+    "privacy",
+    "browser",
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "codex",
+    "opencode"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "pdf-controller-mcp": "./mcp/server.js"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.js",
+    "start": "node -e \"const { startStaticServer } = require('./mcp/static-server'); startStaticServer(process.cwd()).then(s => console.log('PDF Controller serving at ' + s.url));\"",
+    "mcp": "node mcp/server.js",
+    "test:mcp": "node mcp/test-mcp.js",
+    "check": "npm run validate && npm run test:mcp"
+  }
+}

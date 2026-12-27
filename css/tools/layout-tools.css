@@ -1,0 +1,104 @@
+/* Compress, Scan, Remove/Extract, N-up/Booklet, Bookmarks & Workflow Tool Styles */
+  /* Remove / Extract pages thumbnail picker */
+  .rp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:.6rem 0;max-height:420px;overflow:auto}
+  .rp-cell{position:relative;border:2px solid var(--line);border-radius:8px;background:#fff;padding:4px;cursor:pointer;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;font:inherit;font-size:.78rem;color:var(--ink)}
+  .rp-cell.on{border-color:var(--accent);background:var(--accent-dim);font-weight:600}
+  .rp-cell canvas{max-width:100%;height:auto;display:block}
+  #rmpages .rp-cell.on::after{content:"✕";position:absolute;top:2px;right:6px;color:var(--accent);font-weight:700}
+  #expages .rp-cell.on::after{content:"✓";position:absolute;top:2px;right:6px;color:var(--accent);font-weight:700}
+
+  /* Step 55: Compress panel stays tidy on narrow phones (long size labels no longer push the page sideways) */
+  #compress .row select{ flex:1 1 240px; min-width:0; max-width:100%; }
+  #compress .row[hidden]{ display:none; }
+  #compress #compress-target{ width:9rem; flex:0 0 auto; }
+  #compress #compress-target-unit{ flex:0 0 auto; min-width:5rem; }
+  #compress .hint{ line-height:1.45; overflow-wrap:anywhere; }
+  .organize-card .thumb-wrap{
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:4px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--paper-dim);
+    aspect-ratio:3/4;
+  }
+  .organize-card img{
+    max-width:100%;
+    max-height:100%;
+    transition: transform .15s;
+  }
+  #organize-tools,#organize-bulk{display:flex;flex-wrap:wrap;gap:8px;margin-top:.8rem}
+  #organize-bulk[hidden]{display:none}
+  #organize-tools button,#organize-bulk button{flex:1 1 150px;min-height:44px;justify-content:center}
+  #organize-tools button:disabled,#organize-bulk button:disabled{opacity:.45;cursor:not-allowed}
+  @media (pointer:coarse){.organize-card .btns button{min-width:38px;min-height:38px;font-size:1rem}.organize-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+  .organize-card .num{
+    margin-top:.4rem;
+    color:var(--muted);
+    font-weight:600;
+  }
+  .organize-card .btns{
+    display:flex;
+    justify-content:center;
+    gap:.3rem;
+    margin-top:.4rem;
+  }
+  .organize-card button{
+    border:1px solid var(--line);
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:3px;
+    font-size:.8rem;
+    padding:.2rem .4rem;
+    cursor:pointer;
+  }
+  .organize-card button.danger{ color:#ef4444; border-color:rgba(239,68,68,0.3); }
+
+  #unlock #ul-go{width:100%;justify-content:center;min-height:48px}
+  .sc-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0}
+  .sc-item{border:1px solid var(--line);border-radius:var(--radius);background:var(--card-bg);padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .sc-th{max-width:100%;max-height:150px;height:auto;border:1px solid var(--line);background:#fff}
+  .sc-lab{font-size:.8rem;font-weight:600;color:var(--muted)}
+  .sc-btns{display:flex;gap:4px}
+  .sc-btns button{min-width:36px;min-height:36px;border:1px solid var(--line);background:var(--paper-dim);color:var(--ink);border-radius:6px;font-size:1rem;cursor:pointer}
+  #scan .row .go{flex:1 1 150px}
+  #scan [hidden],#pdf2md [hidden]{display:none !important}
+  *{box-sizing:border-box;}
+  /* Batch Workflow: clear button hierarchy, tidy rows, phone layout */
+  #workflow .wf-h{margin:1.6rem 0 .2rem;font-size:1.02rem}
+  #workflow .wf-h small{font-weight:400;color:var(--muted);font-size:.78rem;margin-left:.4rem}
+  #workflow .row select,#workflow .row input[type=text]{flex:1 1 200px;min-width:0;min-height:44px}
+  #workflow .row .clear-btn{min-height:44px;flex:0 0 auto}
+  #workflow .clear-btn.wf-accent{border-color:var(--accent);color:var(--accent);font-weight:600}
+  #workflow .clear-btn.wf-accent:hover{background:var(--accent-dim)}
+  #workflow .clear-btn.wf-danger{color:var(--diff-remove-fg,#b3321e);border-color:rgba(179,50,30,.4)}
+  #workflow .clear-btn.wf-danger:hover:not(:disabled){background:var(--diff-remove-bg);border-color:#b3321e;color:var(--diff-remove-fg,#b3321e)}
+  #workflow .clear-btn:disabled{opacity:.45;cursor:not-allowed}
+  #workflow .wf-note{font-size:.78rem;color:var(--muted);margin:.4rem 0 0}
+  #workflow .wf-note code{background:var(--paper-dim);padding:0 .3rem;border-radius:4px}
+  #workflow .wf-hint{font-size:.84rem;color:var(--muted);margin:1.2rem 0 .6rem}
+  #workflow .wf-hint.ready{color:var(--good)}
+  #workflow #wf-go{width:100%;justify-content:center;min-height:48px}
+  #workflow .wf-step .wf-head button{min-width:38px;min-height:38px}
+  @media (max-width:600px){
+    #workflow .wf-f{flex:1 1 44%}
+    #workflow .wf-f input[type=text],#workflow .wf-f input[type=number],#workflow .wf-f select{width:100%;min-height:42px;box-sizing:border-box}
+    #workflow .row .clear-btn{flex:1 1 auto}
+  }
+
+  /* Step 12: N-up & Booklet layout preview */
+  #nup .nup-prev{display:flex;gap:10px;flex-wrap:wrap;margin:.5rem 0}
+  #nup .nup-sheet{display:grid;gap:3px;padding:5px;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 1px 3px var(--shadow-1)}
+  #nup .nup-sheet.wide{width:132px;height:90px}
+  #nup .nup-sheet.tall{width:90px;height:128px}
+  #nup .nup-cell{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--ink);background:var(--paper-dim);border:1px solid var(--line);border-radius:2px;min-width:0;overflow:hidden}
+  #nup .nup-cell.blank{background:transparent;border-style:dashed;color:var(--muted)}
+  #nup .nup-cap{font-size:11px;color:var(--muted);align-self:flex-end;width:100%}
+  /* Step 15: Bookmarks editor */
+  #bookmarks .bm-list{display:flex;flex-direction:column;gap:6px;margin:.6rem 0}
+  #bookmarks .bm-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--card-bg)}
+  #bookmarks .bm-row input[type=text]{flex:1 1 140px;min-width:0}
+  #bookmarks .bm-row input[type=number]{width:70px}
+  #bookmarks .bm-row button{min-width:34px;min-height:34px;padding:2px 6px}
+  #bookmarks .bm-empty{color:var(--muted);font-size:.9rem;padding:.4rem 0}

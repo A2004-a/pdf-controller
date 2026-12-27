@@ -1,0 +1,27 @@
+# Dependencies & caches
+node_modules/
+.npm/
+*.tsbuildinfo
+
+# Local MCP outputs & temp files
+mcp-output/
+_site/
+coverage/
+*.log
+*.tmp
+*.bak
+*.orig
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
