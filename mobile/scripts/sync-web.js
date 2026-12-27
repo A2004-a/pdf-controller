@@ -14,6 +14,11 @@ fs.copyFileSync(
   path.join(OUT, 'js', 'android-download-bridge.js')
 );
 
+// Android's packager unpacks .gz files and drops the ending, so ship the OCR data unpacked (js/tools/optimize/ocr.js asks for it that way)
+const ocr = path.join(OUT, 'js', 'vendor', 'tesseract', 'eng.traineddata');
+fs.writeFileSync(ocr, require('node:zlib').gunzipSync(fs.readFileSync(ocr + '.gz')));
+fs.rmSync(ocr + '.gz');
+
 let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 // Inject native Android blob-download bridge only into mobile/www/index.html
 const tag = '<script src="js/android-download-bridge.js"></script>\n</body>';

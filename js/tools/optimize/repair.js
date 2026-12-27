@@ -29,31 +29,32 @@ if(window.__pdfcMissing) return;
       if((src && src.isEncrypted) || (loadErr && /encrypt|password/i.test(String(loadErr.message||loadErr.name)))){ setStatus('rp-status','This PDF is protected. Use the Unlock tool first, then repair it.','err'); return; }
       const needPdfjs=async()=>{ if(pdfjs===null){ try{ pdfjs=await pdfjsLib.getDocument({data:new Uint8Array(bytes.slice(0))}).promise; }catch(e){ pdfjs=false; } } return pdfjs; };
       if(src && src.getPageCount()===0) src=null;          /* pages list missing: let the PDF reader try its own recovery */
-      const out=await PD.create(); let kept=0, rebuilt=0, lost=0, total=0;
+      const out=await PD.create(); let kept=0, rebuilt=0, lost=0, total=0; const place=new Map();
       if(src && !force){
         total=src.getPageCount();
         for(let i=0;i<total;i++){
           checkCompressCancel();
           setStatus('rp-status','Checking page '+(i+1)+' of '+total+'…');
-          try{ const [cp]=await out.copyPages(src,[i]); out.addPage(cp); kept++; }
+          try{ const [cp]=await out.copyPages(src,[i]); out.addPage(cp); place.set(i,out.getPageCount()-1); kept++; }
           catch(e){
             const pj=await needPdfjs();
-            if(pj && i<pj.numPages){ try{ await rasterPage(pj,i+1,out); rebuilt++; continue; }catch(e2){} }
+            if(pj && i<pj.numPages){ try{ await rasterPage(pj,i+1,out); place.set(i,out.getPageCount()-1); rebuilt++; continue; }catch(e2){} }
             lost++;
           }
         }
       } else {
         const pj=await needPdfjs();
-        if(!pj){ setStatus('rp-status','This file is too damaged to read: '+(loadErr&&loadErr.message?loadErr.message:'the page index could not be found')+'. Nothing could be recovered.','err'); return; }
+        if(!pj){ setStatus('rp-status','This file is too damaged to repair: no readable pages could be found in it. If you can, get a fresh copy of the file.','err'); return; }
         total=pj.numPages;
         for(let i=1;i<=total;i++){
           checkCompressCancel();
           setStatus('rp-status','Rebuilding page '+i+' of '+total+' as an image…');
-          try{ await rasterPage(pj,i,out); rebuilt++; }catch(e){ lost++; }
+          try{ await rasterPage(pj,i,out); place.set(i-1,out.getPageCount()-1); rebuilt++; }catch(e){ lost++; }
         }
       }
       if(!out.getPageCount()){ setStatus('rp-status','No readable pages were found, so there is nothing to save.','err'); return; }
       try{ carryOverForms(out,0,new Set(),[]); }catch(_){}
+      if(src) keepOutline(src,out,place);
       try{ if(src){ const t=src.getTitle(); if(t) out.setTitle(t); const a=src.getAuthor(); if(a) out.setAuthor(a); } }catch(e){}
       const res=await out.save({updateFieldAppearances:false});
       const bits=[]; if(kept) bits.push(kept+' page(s) recovered intact'); if(rebuilt) bits.push(rebuilt+' rebuilt as image(s) (text there is not selectable)'); if(lost) bits.push(lost+' page(s) could not be recovered');

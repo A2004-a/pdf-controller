@@ -97,9 +97,10 @@ How the code is organized, and the detailed fix log from the first versions. To 
 ## Making a release
 
 1. Set the new version in `package.json`, `desktop/package.json`, `desktop/package-lock.json`, `mobile/package.json` and `mcp/server.js`.
-2. Update `CHANGELOG.md` and the download links in `README.md`. `npm run validate` fails if the versions don't match.
+2. Update `CHANGELOG.md`. `npm run validate` fails if the versions don't match.
 3. Push to `main` and wait for CI. This also updates the live website.
-4. Push a tag such as `v2.4.0`. [`release.yml`](../.github/workflows/release.yml) builds every platform and publishes the release.
+4. Push a tag such as `v2.4.1`. [`release.yml`](../.github/workflows/release.yml) builds every platform and publishes the release.
+5. When the release is out, change the version in the download links of `README.md` and push.
 
 ## Fix log, version 1.0: splitting the original file
 

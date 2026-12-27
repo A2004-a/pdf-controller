@@ -33,6 +33,7 @@ function check(schema, v, at) {
     if (schema.minItems && v.length < schema.minItems) say('needs at least ' + schema.minItems + ' entries.');
     v = v.map((x, i) => check(schema.items, x, (at || 'list') + '[' + i + ']'));
   } else if (t === 'object') {
+    if (typeof v === 'string' && schema.text) v = { [schema.text]: v };
     if (kind(v) !== 'object') say('must be an object.');
     const P = schema.properties;
     if (P) {
@@ -62,7 +63,7 @@ function target(p, overwrite) {
 
 /* plain option names -> the control ids inside each tool */
 const s = d => ({ type: 'string', description: d }), n = d => ({ type: 'number', description: d }), b = d => ({ type: 'boolean', description: d });
-const side = d => ({ type: 'object', properties: { left: { type: 'string' }, center: { type: 'string' }, right: { type: 'string' } }, description: d });
+const side = d => ({ type: 'object', text: 'center', properties: { left: { type: 'string' }, center: { type: 'string' }, right: { type: 'string' } }, description: d });
 const ranged = op => v => ({ [op + '-scope']: 'range', [op + '-range']: v });
 const PERMS = { print: ['print', 'printHi'], copy: ['copy'], edit: ['edit'], assemble: ['assemble'], annotate: ['annotate'], fill_forms: ['forms'], accessibility: ['access'] };
 const zones = p => v => Object.fromEntries(['left', 'center', 'right'].filter(k => v[k] !== undefined).map(k => ['hf-' + p + k[0], v[k]]));
@@ -84,7 +85,7 @@ const EASY = {
     props: {
       text: s('watermark, stamp: the words to put on the page.'), opacity: n('watermark, stamp, bgov: 0 to 1.'), size: n('watermark, pagenum, hf: font size. stamp: percent of the page width.'), angle: n('watermark, stamp: degrees.'), color: s('watermark, hf: hex color.'), tile: b('watermark: repeat across the page.'), pages: s('Pages such as "1-3,5". Omit for all pages.'),
       format: { type: 'string', enum: ['n', 'page-n', 'n-of-total', 'dash', 'roman'], description: 'pagenum: number style.' }, position: { type: 'string', enum: ['bottom-center', 'bottom-right', 'bottom-left', 'top-center', 'top-right', 'top-left'], description: 'pagenum, stamp: place on the page.' }, start: n('pagenum: first number.'),
-      header: side('hf: header text. {page}, {total}, {date}, {file} and {bates} are filled in.'), footer: side('hf: footer text, same fields as header.'), title: s('metadata'), author: s('metadata'), subject: s('metadata'), keywords: s('metadata'),
+      header: side('hf: header text, as { left, center, right } or plain text for the center. {page}, {total}, {date}, {file} and {bates} are filled in.'), footer: side('hf: footer text, same fields as header.'), title: s('metadata'), author: s('metadata'), subject: s('metadata'), keywords: s('metadata'),
       bookmarks: { type: 'array', items: { type: 'object', properties: { title: s('Name shown in the list.'), page: n('Page it opens.'), level: n('1 is the top level, 2 is nested under it.') }, required: ['title', 'page'] }, description: 'bookmarks: the full list. It replaces bookmarks already in the file.' },
       background: s('bgov: hex color, or the path of a picture or PDF to put behind the pages.'), onTop: b('bgov: put it over the page instead of behind it.')
     },

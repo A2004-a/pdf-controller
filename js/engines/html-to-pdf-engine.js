@@ -34,7 +34,25 @@ const HtmlPdf = (function(){
     const fonts = {}; for(const k in FN) fonts[k] = await doc.embedFont(FN[k]);
     const stats = { pages: 0, images: 0, imagesSkipped: 0, unsupported: 0 };
     const okSet = new Set(fonts.r.getCharacterSet());
-    const clean = s => { let o = ''; for(const ch of String(s).replace(/\u00a0/g,' ').replace(/\t/g,'    ').replace(/[\u200b-\u200f\u2060\ufeff]/g,'')){ const c = ch.codePointAt(0); if(c < 32 || !okSet.has(c)){ if(c === 10) o += ' '; else if(c >= 32){ o += '?'; stats.unsupported++; } } else o += ch; } return o; };
+    const clean = s => { let o = ''; for(const ch of String(s).replace(/\u00a0/g,' ').replace(/\t/g,'    ').replace(/[\u200b\u200e\u200f\u2060\ufeff]/g,'')){ const c = ch.codePointAt(0); if(c >= 32) o += ch; else if(c === 10) o += ' '; } return o; };
+    /* Letters the built-in PDF fonts don't have (Bengali, Chinese, emoji…) are drawn with this device's fonts as small pictures */
+    const plain = t => { for(const ch of t) if(!okSet.has(ch.codePointAt(0))) return false; return true; };
+    const cv = document.createElement('canvas'), cx = cv.getContext('2d'), later = [], drawn = new Map();
+    const cssFont = (st, k) => (st.italic ? 'italic ' : '') + (st.bold ? 'bold ' : '') + (st.size * k) + 'px ' + (st.mono ? 'monospace' : 'Helvetica, Arial, sans-serif');
+    const letters = t => typeof Intl !== 'undefined' && Intl.Segmenter ? Array.from(new Intl.Segmenter().segment(t), x => x.segment) : Array.from(t);
+    function drawPicture(pg, text, st, x, base, w){
+      const css = 'rgb(' + (st.color || [0,0,0]).map(v => Math.round(v * 255)).join(',') + ')', key = [text, cssFont(st, 1), css].join('|');
+      stats.unsupported++;
+      later.push(async () => {
+        if(!drawn.has(key)){
+          const K = 3; cv.width = Math.max(1, Math.ceil(w * K)); cv.height = Math.ceil(st.size * 1.7 * K);
+          cx.font = cssFont(st, K); cx.fillStyle = css; cx.textBaseline = 'alphabetic'; cx.fillText(text, 0, st.size * 1.2 * K);
+          const blob = await new Promise(r => cv.toBlob(r, 'image/png')); if(!blob) throw new Error('This page has too much text for the memory available.');
+          drawn.set(key, await doc.embedPng(await blob.arrayBuffer()));
+        }
+        pg.drawImage(drawn.get(key), { x, y: base - st.size * 0.5, width: w, height: st.size * 1.7 });
+      });
+    }
     const PAGES = { a4:[595.28,841.89], letter:[612,792], legal:[612,1008] };
     const [PW, PH] = PAGES[opts.pageSize] || PAGES.a4;
     const M = opts.margin != null ? opts.margin : 48;
@@ -43,7 +61,7 @@ const HtmlPdf = (function(){
     const newPage = () => { page = doc.addPage([PW, PH]); y = PH - M; stats.pages++; };
     const ensure = h => { if(!page) newPage(); else if(y - h < M) newPage(); };
     const fontKey = st => st.mono ? (st.bold ? 'mb' : 'm') : (st.bold && st.italic ? 'bi' : st.bold ? 'b' : st.italic ? 'i' : 'r');
-    const wOf = (text, st) => fonts[fontKey(st)].widthOfTextAtSize(text, st.size);
+    const wOf = (text, st) => { if(plain(text)) return fonts[fontKey(st)].widthOfTextAtSize(text, st.size); cx.font = cssFont(st, 4); return cx.measureText(text).width / 4; };
     const textOnly = /[^\s]/.test(dom.body ? dom.body.textContent : '');
     if(!dom.body || (!textOnly && !dom.querySelector('img'))) throw new Error('There is nothing to print in this HTML (no visible text or images).');
 
@@ -110,7 +128,8 @@ const HtmlPdf = (function(){
         while(cur.w + w > maxW && w > 0){
           if(cur.items.length){ push(); continue; }
           /* a single word wider than the line: split it */
-          let k = text.length; while(k > 1 && wOf(text.slice(0,k), st) > maxW) k--;
+          const ls = letters(text); let n = ls.length; while(n > 1 && wOf(ls.slice(0,n).join(''), st) > maxW) n--;
+          const k = ls.slice(0,n).join('').length;
           const part = text.slice(0,k); cur.items.push({ text: part, st, w: wOf(part, st) }); cur.w += wOf(part, st); cur.h = Math.max(cur.h, st.size * 1.3); push();
           text = text.slice(k); w = wOf(text, st); if(!text) break;
         }
@@ -165,11 +184,13 @@ const HtmlPdf = (function(){
         for(const it of ln.items){
           const key = fontKey(it.st) + '|' + it.st.size + '|' + (it.st.color || []).join(',') + '|' + (it.st.underline ? 1 : 0);
           const last = segs[segs.length - 1];
-          if(last && last.key === key){ last.text += it.text; last.w += it.w; } else segs.push({ key, st: it.st, text: it.text, w: it.w });
+          const ok = it.space ? null : plain(it.text);
+          if(last && last.key === key && (ok === null || last.ok === null || last.ok === ok)){ last.text += it.text; last.w += it.w; if(ok !== null) last.ok = ok; } else segs.push({ key, st: it.st, text: it.text, w: it.w, ok });
         }
         for(const sg of segs){
           const col = rgb(...(sg.st.color || [0,0,0]));
-          if(sg.text.trim() || sg.st.underline) page.drawText(sg.text, { x, y: base, size: sg.st.size, font: fonts[fontKey(sg.st)], color: col });
+          if(sg.ok === false) drawPicture(page, sg.text, sg.st, x, base, sg.w);
+          else if(sg.text.trim() || sg.st.underline) page.drawText(sg.text, { x, y: base, size: sg.st.size, font: fonts[fontKey(sg.st)], color: col });
           if(sg.st.underline && sg.text.trim()) page.drawLine({ start:{x, y: base - 1.5}, end:{x: x + sg.w, y: base - 1.5}, thickness: 0.6, color: col });
           x += sg.w;
         }
@@ -280,6 +301,8 @@ const HtmlPdf = (function(){
     if(dom.title && /\S/.test(dom.title)) doc.setTitle(dom.title.trim().slice(0,200));
     await container(dom.body, bodyStyle, M, PW - 2*M, bodyAl, 0);
     if(!page) throw new Error('Nothing could be drawn from this HTML.');
+    for(const job of later) await job();
+    cv.width = cv.height = 0;
     const bytes = await doc.save();
     return { bytes, pages: doc.getPageCount(), stats };
   }

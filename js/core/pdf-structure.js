@@ -221,17 +221,21 @@ function filterOutline(list, pos){
   return out;
 }
 
+/* copies the bookmarks of `src` into `out`; `pos` maps a source page number to its place in `out` (both 0-based). Nothing is added if there are none. */
+function keepOutline(src, out, pos){
+  try{
+    const tree = readSourceOutline(src, Array.from({length: src.getPageCount()}, (_,i)=>i));
+    const own = placeOutline(filterOutline(tree, pos), 0, 0);
+    if(own.length) addOutline(out, own);
+  }catch(e){}
+}
+
 /* Step 40: Remove Pages / Extract Pages keep the bookmarks of the pages that stay, their fillable form fields and the title/author */
 async function buildKeepingExtras(loaded, indices, onProg){
   const outDoc = await PDFDocument.create();
   await buildPdfFromIndices(loaded, indices, onProg, outDoc);
   if(loaded.mode === 'vector'){
-    try{
-      const tree = readSourceOutline(loaded.doc, Array.from({length: loaded.pageCount}, (_,i)=>i));
-      const pos = new Map(); indices.forEach((src, k)=> pos.set(src, k));
-      const own = placeOutline(filterOutline(tree, pos), 0, 0);
-      if(own.length) addOutline(outDoc, own);
-    }catch(e){}
+    keepOutline(loaded.doc, outDoc, new Map(indices.map((src, k)=> [src, k])));
     try{ carryOverForms(outDoc, 0, new Set(), []); }catch(e){}
     try{
       const src = loaded.doc, t = src.getTitle(), au = src.getAuthor(), su = src.getSubject();

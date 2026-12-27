@@ -21,7 +21,7 @@ const SUPPORTED_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 const SERVER_INFO = {
   name: 'pdf-controller-mcp',
-  version: '2.4.0'
+  version: '2.4.1'
 };
 
 let staticServer = null;
@@ -172,7 +172,7 @@ async function waitForFileLoad(panelId, timeoutMs = 15000) {
 async function waitForJob({ panelId = '', beforeDownloads = 0, expectDownload = false, timeoutMs = 60000, statusPattern = '' }) {
   const deadline = Date.now() + timeoutMs;
   const rx = statusPattern ? new RegExp(statusPattern, 'i') : null;
-  let lastSt = null;
+  let lastSt = null, quietSince = 0;
   const t0 = Date.now();
   await new Promise(r => setTimeout(r, 40));
   while (Date.now() < deadline) {
@@ -195,12 +195,16 @@ async function waitForJob({ panelId = '', beforeDownloads = 0, expectDownload = 
       })`);
       return { done: true, ...snap2.st, newDownloads: snap2.dl.slice(beforeDownloads) };
     }
+    if (snap.st.busy) quietSince = 0;
     if (!snap.st.busy) {
       const doneTone = snap.st.tone === 'ok' || snap.st.tone === 'err';
       const working = /(working|converting|compressing|merging|splitting|reading|loading|applying|saving|recognizing|preparing|scanning|checking|fixing|building|extracting|numbering|stamping|encrypting|unlocking|repairing|cleaning|comparing|creating)/i.test(snap.st.status || '');
       if (doneTone && (!expectDownload || snap.st.tone === 'err' || newDls.length > 0)) {
         return { done: true, ...snap.st, newDownloads: newDls };
       }
+      // finished with a good result but no file: there was nothing to change
+      if (doneTone && Date.now() - (quietSince || (quietSince = Date.now())) > 900) return { done: true, ...snap.st, newDownloads: newDls };
+      if (!doneTone) quietSince = 0;
       if (!expectDownload && !working && snap.st.status) {
         return { done: true, ...snap.st, newDownloads: newDls };
       }
@@ -356,6 +360,34 @@ function buildKeyEvent(key, mods = 0) {
   return ev;
 }
 
+// Tools that collect files in a list. A run that names its files must work on those alone.
+const LISTS = { merge: 'merge-clear', png2pdf: 'png2pdf-clear', workflow: 'wf-clear', searchidx: 'ix-clear' };
+// Tools where the work is drawn by hand: what to use instead
+const BY_HAND = { editpdf: 'Use doc_open, then doc_replace_text or doc_add.', annotate: 'Use doc_open, then doc_add.', redact: 'Use doc_open, then doc_redact.', measure: 'Upload the file, then use ui_canvas_action to mark the points.', forms: 'Upload the file, then add fields with the panel controls (see ui_inspect_tool).', pjs: 'Upload the file, then add a script with the panel controls (see ui_inspect_tool).' };
+/* waits for the button to turn on after a file was chosen, and gives the app's own reason as soon as it is clear it won't */
+async function untilReady(tool, id, files) {
+  const mb = files.reduce((n, f) => { try { return n + fs.statSync(rules.resolve(f)).size / 1048576; } catch (_) { return n; } }, 0);
+  const end = Date.now() + 8000 + mb * 200, quiet = 2000 + mb * 200; let last = '', since = Date.now(), why = '';
+  while (Date.now() < end) {
+    const r = await mcpEval(`(() => {
+      const b = document.getElementById(${JSON.stringify(id)}), p = document.getElementById(${JSON.stringify(tool)}), st = window.__pdfcMcp.getStatusText(${JSON.stringify(tool)});
+      const note = p && p.querySelector('.drop-note.show'), bad = p && p.querySelector('.wm-check.err:not([hidden]), #protect-file-alert:not([hidden])');
+      return { ready: !b || !b.disabled, busy: st.busy, status: st.status, hint: st.hint, note: note ? note.textContent.trim() : '', bad: bad ? bad.innerText.replace(/\\s+/g, ' ').trim() : '' };
+    })()`);
+    if (r.ready) return;
+    if (/skipped/i.test(r.note)) throw new Error(tool + ': ' + r.note);
+    if (r.bad) throw new Error(tool + ': ' + r.bad);
+    if (!r.busy && /could not (read|open)|password-protected|not a (valid )?pdf|damaged|no fillable fields|not protected|no attachments/i.test(r.status) && !/^heads up/i.test(r.status)) throw new Error(tool + ': ' + r.status);
+    if (/add at least one more/i.test(r.hint)) throw new Error(tool + ': ' + r.hint);
+    why = r.status || r.note || r.hint;
+    const now = [r.busy, r.status, r.hint].join('|');
+    if (now !== last || r.busy) { last = now; since = Date.now(); }
+    if (Date.now() - since > quiet) break;
+    await new Promise(x => setTimeout(x, 80));
+  }
+  throw new Error(`${tool}: nothing to do with this file yet.${why ? ' ' + why : ''}${BY_HAND[tool] ? ' ' + BY_HAND[tool] : ''}`);
+}
+
 async function runPanelWorkflow({
   tool,
   files = [],
@@ -381,7 +413,12 @@ async function runPanelWorkflow({
   const lastLogBefore = (await mcpEval(`window.__pdfcMcp.getLastLogId()`)) || 0;
 
   if (files && files.length) {
+    // nothing from an earlier run may be mixed in: not its files, not its message
+    await mcpEval(`(() => { const c = document.getElementById(${JSON.stringify(LISTS[tool] || '')}), s = document.getElementById(${JSON.stringify(def.statusId || '')}); if (c && !c.disabled) c.click(); if (s) { s.textContent = ''; s.classList.remove('ok', 'err', 'warn'); } })()`);
     await uploadToInput(fileInput || def.fileInput || '', files, tool);
+    // a refused file must stop the run: the tool may still hold the one from before
+    const skip = await mcpEval(`(() => { const e = document.querySelector('#${tool} .drop-note.show.err'); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : ''; })()`);
+    if (/skipped/i.test(skip)) throw new Error(tool + ': ' + skip);
   }
   const second = async () => { for (const sf of Array.isArray(secondaryFiles) ? secondaryFiles : []) if (sf && sf.files && sf.files.length) await uploadToInput(sf.input || sf.selector, sf.files, tool); };
   const late = tool === 'bgov'; // what it accepts depends on the chosen kind of background
@@ -401,6 +438,7 @@ async function runPanelWorkflow({
 
   if (late) await second();
   for (const pa of preActions) {
+    if (files && files.length) await untilReady(tool, pa, files);
     const pr = await mcpEval(`window.__pdfcMcp.click(${JSON.stringify(pa)}, ${JSON.stringify(tool)})`);
     if (!pr.ok) throw new Error(`Pre-action "${pa}" failed: ${pr.error}`);
     await new Promise(r => setTimeout(r, 100));
@@ -417,23 +455,7 @@ async function runPanelWorkflow({
   const actionId = action || def.action || (catEntry && catEntry.primaryAction) || '';
   if (!actionId) throw new Error(`No primary action button found for tool "${tool}". Pass "action" explicitly or inspect with ui_inspect_tool.`);
 
-  // If the file just finished uploading and the action button is still transitioning from disabled -> enabled, wait briefly
-  if (files && files.length) {
-    const enDeadline = Date.now() + 8000;
-    while (Date.now() < enDeadline) {
-      const ready = await mcpEval(`(() => {
-        const b = document.getElementById(${JSON.stringify(actionId)});
-        return !b || !b.disabled;
-      })()`);
-      if (ready) break;
-      const skip = await mcpEval(`(() => { const e = document.querySelector('#${tool} .drop-note.show'); return e ? e.textContent.trim() : ''; })()`);
-      if (/skipped/i.test(skip)) throw new Error(tool + ': ' + skip);
-      // a file the tool could not read will never enable the button, so say so at once
-      const st = await mcpEval(`window.__pdfcMcp.getStatusText(${JSON.stringify(tool)})`);
-      if (Date.now() > enDeadline - 6800 && st && !st.busy && /could not read|password-protected|not a (valid )?pdf|damaged/i.test([st.status, st.hint].join(' '))) throw new Error(tool + ': ' + (st.status || st.hint));
-      await new Promise(r => setTimeout(r, 120));
-    }
-  }
+  if (files && files.length) await untilReady(tool, actionId, files);
 
   // an old message must not be mistaken for this run's answer
   await mcpEval(`(() => { const b = document.getElementById(${JSON.stringify(actionId)}), s = document.getElementById(${JSON.stringify(def.statusId || '')}); if (s && b && !b.disabled) { s.textContent = ''; s.classList.remove('ok', 'err', 'warn'); } })()`);
@@ -1604,6 +1626,7 @@ async function shutdown() {
   process.exit(0);
 }
 process.stdin.on('end', shutdown);
+process.stdout.on('error', shutdown); // the assistant has gone
 process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 log(`Started ${SERVER_INFO.name} v${SERVER_INFO.version} (${catalog.length} tools cataloged, ${TOOLS.length} MCP tools)`);

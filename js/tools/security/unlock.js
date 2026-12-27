@@ -21,7 +21,7 @@ if(window.__pdfcMissing) return;
       if(info.needsPassword){ $('ul-pw-row').hidden=false; setStatus('ul-status','This PDF needs a password to open. Type it above, then tap Unlock.'); setTimeout(()=>{ try{ $('ul-pw').focus(); }catch(e){} },50); }
       else setStatus('ul-status','This PDF opens without a password but is protected (it may block printing, copying or editing). Tap Unlock to remove that.');
       $('ul-go').disabled=false;
-    }catch(err){ if(seq!==loadSeq) return; file=null; bytes=null; info=null; $('ul-filename').textContent=''; setStatus('ul-status','Could not read this PDF: '+(err&&err.message?err.message:'unknown problem'),'err'); }
+    }catch(err){ if(seq!==loadSeq) return; file=null; bytes=null; info=null; $('ul-filename').textContent=''; setStatus('ul-status','Could not read this PDF: '+(/failed to parse|pdf header|xref|invalid pdf/i.test(String(err&&err.message))?friendlyError(err):err&&err.message?err.message:'unknown problem'),'err'); }
   },false,isPdfFile,'ul-status');
   withBusy($('ul-go'),'Unlocking…',async ()=>{
     if(!bytes||!file){ setStatus('ul-status','Please choose a PDF first.','err'); return; }

@@ -83,11 +83,14 @@ if(window.__pdfcMissing) return;
       const a=o.lookupMaybe(PDFName.of('A'),PDFDict);
       if(a){const sv=String(a.get(PDFName.of('S')));if(/JavaScript|Launch|Movie|Sound|ImportData|ResetForm|SubmitForm/.test(sv)){o.delete(PDFName.of('A'));removed++;}}
     }
+    /* the document's own details win over the file name; PDF/A wants the same values in both places */
+    const own=f=>{try{return (doc[f]()||'').trim();}catch(e){return '';}},author=own('getAuthor'),subject=own('getSubject');title=own('getTitle')||title;
     const now=new Date(),iso=now.toISOString().replace(/\.\d+Z$/,'Z');
     doc.setTitle(title);doc.setProducer('PDF Toolkit (PDF/A-2b)');doc.setCreator('PDF Toolkit');doc.setCreationDate(now);doc.setModificationDate(now);
     const xmp='<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'+
       '<rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:pdf="http://ns.adobe.com/pdf/1.3/" xmlns:xmp="http://ns.adobe.com/xap/1.0/">'+
       '<pdfaid:part>2</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance><dc:title><rdf:Alt><rdf:li xml:lang="x-default">'+esc(title)+'</rdf:li></rdf:Alt></dc:title>'+
+      (author?'<dc:creator><rdf:Seq><rdf:li>'+esc(author)+'</rdf:li></rdf:Seq></dc:creator>':'')+(subject?'<dc:description><rdf:Alt><rdf:li xml:lang="x-default">'+esc(subject)+'</rdf:li></rdf:Alt></dc:description>':'')+
       '<pdf:Producer>PDF Toolkit (PDF/A-2b)</pdf:Producer><xmp:CreatorTool>PDF Toolkit</xmp:CreatorTool><xmp:CreateDate>'+iso+'</xmp:CreateDate><xmp:ModifyDate>'+iso+'</xmp:ModifyDate><xmp:MetadataDate>'+iso+'</xmp:MetadataDate>'+
       '</rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>';
     const mdRef=ctx.register(ctx.stream(new TextEncoder().encode(xmp),{Type:PDFName.of('Metadata'),Subtype:PDFName.of('XML')}));

@@ -451,10 +451,11 @@ async function adaptiveCompressCore(originalSize, settings, onProgress, pdfjsDoc
     copiedPages.forEach((p, k)=> outDoc.insertPage(vectorIdx[k], p));
     try{ carryOverForms(outDoc, 0, new Set(), []); }catch(e){}
   }
+  if(srcDoc) keepOutline(srcDoc, outDoc, new Map(Array.from({length: numPages}, (_, i)=> [i, i])));
   if(onPhase) onPhase('Saving the compressed file…');
   const adaptiveBytes = await outDoc.save();
 
-  /* Step 53: choose with quality in mind. Re-rendering pages costs something (bookmarks, links, selectable text on those pages),
+  /* Step 53: choose with quality in mind. Re-rendering pages costs something (links, selectable text on those pages),
      so it only wins when it saves at least 5% MORE than simply tidying the file without touching any page. If neither beats
      the original, the original is kept untouched. */
   const adaptive = { bytes: adaptiveBytes, label:'adaptive', rasterizedPages, textKept, interactiveKept, linkPagesFlattened, failedPages };
@@ -567,7 +568,7 @@ function updateCompressHint(){
     return;
   }
   const L = COMPRESS_LEVELS[level];
-  const detail = 'Scans and photo pages are redrawn at ' + L.dpi + ' dpi (quality ' + Math.round(L.quality * 100) + '%); text stays selectable. Redrawn pages lose their links, and bookmarks are not kept in that case.';
+  const detail = 'Scans and photo pages are redrawn at ' + L.dpi + ' dpi (quality ' + Math.round(L.quality * 100) + '%); text stays selectable. Redrawn pages lose their links.';
   hint.className = 'hint';
   hint.setAttribute('aria-busy', compressEstimate === 'busy' ? 'true' : 'false');
   if(!compressFile){ hint.textContent = ''; return; }

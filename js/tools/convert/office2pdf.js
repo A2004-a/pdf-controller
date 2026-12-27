@@ -71,7 +71,11 @@ if(window.__pdfcMissing) return;
   }
   async function sheets(file){
     await window.__lazyLib('XLSX');
-    const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+    const buf=await file.arrayBuffer(),u=new Uint8Array(buf);let wb=null;
+    if(/\.(xls[xmb]|ods)$/i.test(file.name)&&!((u[0]===0x50&&u[1]===0x4B)||(u[0]===0xD0&&u[1]===0xCF)))throw new Error('This file is damaged or is not a real spreadsheet.');
+    /* CSV files rarely say how they are encoded: read them as UTF-8 when that fits, so names in any language stay right */
+    if(/\.(csv|tsv|txt)$/i.test(file.name)){try{wb=XLSX.read(new TextDecoder('utf-8',{fatal:true}).decode(u),{type:'string',cellDates:true});}catch(e){wb=null;}}
+    if(!wb)wb=XLSX.read(buf,{type:'array',cellDates:true});
     return wb.SheetNames.map(n=>({name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}).filter(r=>r.some(c=>String(c).trim()!==''))}));
   }
   /* ===== Step 23/2: layout-aware Word engine (pictures, fonts, colours, numbering, tables incl. merged cells, text boxes, footnotes/endnotes, sections, columns) ===== */

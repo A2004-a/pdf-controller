@@ -16,7 +16,7 @@ if(window.__pdfcMissing) return;
     setStatus('h2p-status','Converting…');
     try{
       const r=await HtmlPdf.build(PDFLib,/<\s*(html|body)\b/i.test(html)?html:'<html><body>'+html+'</body></html>',{pageSize:$('h2p-size').value,margin:+$('h2p-margin').value,fontSize:+$('h2p-font').value});
-      const notes=[]; if(r.stats.unsupported) notes.push(r.stats.unsupported+' character(s) outside Latin text were shown as “?”'); if(r.stats.imagesSkipped) notes.push(r.stats.imagesSkipped+' image(s) could not be loaded');
+      const notes=[]; if(r.stats.unsupported) notes.push('some text uses letters the built-in PDF fonts do not have, so it was drawn with your device fonts and cannot be searched'); if(r.stats.imagesSkipped) notes.push(r.stats.imagesSkipped+' image(s) could not be loaded');
       setStatus('h2p-status','Done — '+r.pages+' page(s)'+(notes.length?'. Note: '+notes.join('; ')+'.':'.'),'ok');
       download(r.bytes,base+'.pdf','application/pdf','h2p-status');
     }catch(err){ if(err && err.name === 'CancelError') throw err; setStatus('h2p-status','Error: '+friendlyError(err),'err'); }

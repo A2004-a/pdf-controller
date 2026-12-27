@@ -111,7 +111,7 @@ if(typeof setupDrop !== 'function') return; /* libraries failed to load: the ban
       $('pc-form').hidden = false; $('pc-go').disabled = false;
       setStatus('pc-status', info.needsPassword ? 'Type the current password, then choose a new one.' : 'This PDF opens without a password (it only has limits). Choose a new password to lock it.');
       if(info.needsPassword) setTimeout(() => { try{ $('pc-old').focus(); }catch(e){} }, 50);
-    }catch(err){ if(seq !== loadSeq) return; file = null; bytes = null; info = null; $('pc-filename').textContent = ''; setStatus('pc-status', 'Could not read this PDF: ' + msgOf(err), 'err'); }
+    }catch(err){ if(seq !== loadSeq) return; file = null; bytes = null; info = null; $('pc-filename').textContent = ''; setStatus('pc-status', 'Could not read this PDF: ' + (/failed to parse|pdf header|xref|invalid pdf/i.test(String(err && err.message)) ? friendlyError(err) : msgOf(err)), 'err'); }
   }
   setupDrop('pc-drop', 'pc-input', files => { if(files && files[0]) load(files[0]); }, false, isPdfFile, 'pc-status');
   window.protectChangeLoad = f => { if(window.protectSetMode) window.protectSetMode('change'); return load(f); };

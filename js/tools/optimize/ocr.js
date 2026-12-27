@@ -13,7 +13,9 @@ if(window.__pdfcMissing) return;
   }
   async function makeWorker(lang, logger){
     const local={workerPath:VENDOR+'worker.min.js', corePath:VENDOR+'tesseract-core-simd-lstm.wasm.js'};
-    if(lang==='eng') return Tesseract.createWorker(lang,1,{logger,...local,langPath:VENDOR.replace(/\/$/,'')});
+    /* Android's packager unpacks .gz files and drops the ending, so the app there reads the plain file */
+    const gzip=!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+    if(lang==='eng') return Tesseract.createWorker(lang,1,{logger,...local,gzip,langPath:VENDOR.replace(/\/$/,'')});
     try{ return await Tesseract.createWorker(lang,1,{logger,...local}); }
     catch(e){ if(navigator.onLine===false) throw new Error('You are offline. English OCR works offline; other languages download their data (a few MB) the first time.'); throw e; }
   }

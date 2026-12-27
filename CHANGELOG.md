@@ -1,5 +1,17 @@
 # What's new
 
+## 2.4.1
+
+Fixes from testing every tool with damaged, locked, empty, rotated and form files.
+
+- **Privacy fix for AI assistants:** a file left over from an earlier job could be mixed into the next merge or search, and an empty text or HTML file produced the previous document again. Each job now uses only the files it was given.
+- **Background & Overlay** keeps form fields, comments, links, bookmarks and document details. Before, they were lost.
+- **Mac, Windows and Linux app:** no more "A JavaScript error occurred in the main process" window when an AI assistant closes while the app is starting, and no hidden copy stays running afterwards.
+- **Compress** and **Repair** keep bookmarks, and **PDF/A** keeps the document's own title.
+- **Android:** offline English OCR works. Its data file had the wrong name in 2.4.0.
+- **HTML to PDF** shows Bengali, Chinese and other scripts instead of question marks, and **CSV to PDF** reads them correctly.
+- MCP: when a tool can't use a file, the reason comes back in under 3 seconds instead of 8, in plain words. A job with nothing to change no longer waits 90 seconds.
+
 ## 2.4.0
 
 The first public release since 1.0.0. It also includes everything listed under 2.0 to 2.3, which were not released separately.

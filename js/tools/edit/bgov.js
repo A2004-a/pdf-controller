@@ -79,7 +79,8 @@ if(window.__pdfcMissing) return;
       if(loaded.mode==='vector')src=loaded.doc;
       else src=await PDFLib.PDFDocument.load(await buildPdfFromIndices(loaded,Array.from({length:total},function(_,i){return i;}),undefined,checkCompressCancel));
     }finally{if(loaded&&loaded.pdf)try{loaded.pdf.destroy();}catch(_){}}
-    var out=await PDFLib.PDFDocument.create(),on=new Set(s.idx),prog=$('bgov-progress');
+    /* The background is drawn on the pages themselves, so form fields, links, comments, bookmarks and document details all stay */
+    var out=src,on=new Set(s.idx),prog=$('bgov-progress'),L=PDFLib;
     var mode=$('bgov-mode').value,fit=$('bgov-fit').value,pos=mode==='pdf'?$('bgov-pos').value:'under';
     var rawOp=parseFloat($('bgov-op').value);
     var op=Math.max(5,Math.min(100,isNaN(rawOp)?100:rawOp))/100,col=hex($('bgov-color').value);
@@ -94,6 +95,7 @@ if(window.__pdfcMissing) return;
     async function ovEmbed(k){
       if(ovCache[k])return ovCache[k];
       var p=ovDoc.getPage(k),cb=visBox(p);
+      try{flattenAnnotAppearances(p);}catch(_){}   /* filled-in fields and stamps of the second PDF are part of its look */
       var rot=normRot(p);
       var e=(await out.embedPages([p],[{left:cb.x,bottom:cb.y,right:cb.x+cb.width,top:cb.y+cb.height}],[[1,0,0,1,-cb.x,-cb.y]]))[0];
       return ovCache[k]={e:e,rot:rot};
@@ -101,11 +103,10 @@ if(window.__pdfcMissing) return;
     prog.max=total;prog.value=0;
     for(var i=0;i<total;i++){
       if(window.__cancelActive&&window.__cancelActive.cancelled)throw new CancelError();
-      var sp=src.getPage(i);
-      if(!on.has(i)){var cp=await out.copyPages(src,[i]);out.addPage(cp[0]);prog.value=i+1;continue;}
-      var cb=visBox(sp),rot=normRot(sp),W=cb.width,H=cb.height;
-      var e=(await out.embedPages([sp],[{left:cb.x,bottom:cb.y,right:cb.x+cb.width,top:cb.y+cb.height}],[[1,0,0,1,-cb.x,-cb.y]]))[0];
-      var pg=out.addPage([W,H]);
+      if(!on.has(i)){prog.value=i+1;continue;}
+      var pg=out.getPage(i),cb=visBox(pg),rot=normRot(pg),W=cb.width,H=cb.height;
+      /* pages may share one content list: give this page its own before adding to it */
+      var list=pg.node.Contents();if(list instanceof L.PDFArray)pg.node.set(L.PDFName.of('Contents'),out.context.obj(list.asArray().slice()));
       var ov=null;
       if(mode==='pdf'){var k=$('bgov-pgmode').value==='same'?Math.min(i,ovDoc.getPageCount()-1):0;ov=await ovEmbed(k);}
       function drawOverlay(){
@@ -114,15 +115,15 @@ if(window.__pdfcMissing) return;
         if(ov.rot!==0)return placeRotatedOverlay(pg,ov,W,H,rot,fit,op);
         placeUpright(function(x,y,sx,sy,r){var o={x:x,y:y,xScale:sx,yScale:sy,opacity:op};if(r)o.rotate=r;pg.drawPage(ov.e,o);},ow,oh,W,H,rot,fit);
       }
+      pg.pushOperators(L.pushGraphicsState(),L.concatTransformationMatrix(1,0,0,1,cb.x,cb.y));
       if(mode==='color')pg.drawRectangle({x:0,y:0,width:W,height:H,color:PDFLib.rgb(col[0],col[1],col[2])});
       if(mode==='image')placeUpright(function(x,y,sx,sy,r){var o={x:x,y:y,width:img.width*sx,height:img.height*sy,opacity:op};if(r)o.rotate=r;pg.drawImage(img,o);},img.width,img.height,W,H,rot,fit);
-      if(mode==='pdf'&&pos==='under')drawOverlay();
-      pg.drawPage(e,{x:0,y:0});
-      if(mode==='pdf'&&pos==='over')drawOverlay();
-      if(rot)pg.setRotation(PDFLib.degrees(rot));
+      if(mode==='pdf')drawOverlay();
+      pg.pushOperators(L.popGraphicsState());
+      if(pos==='under'){var all=pg.node.Contents();if(all&&all.size()>1){var mine=all.get(all.size()-1);all.remove(all.size()-1);all.insert(0,mine);}}
       prog.value=i+1;
     }
-    return {bytes:await out.save(),n:s.idx.length};
+    return {bytes:await out.save({updateFieldAppearances:false}),n:s.idx.length};
   }
   /* overlay pages that carry their own /Rotate: rasterising is avoided by combining the two rotations */
   function placeRotatedOverlay(pg,ov,W,H,rot,fit,op){

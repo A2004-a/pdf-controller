@@ -132,7 +132,10 @@ for (const f of walk(ROOT, x => x.endsWith('.md') && !/node_modules|mcp-output|(
 }
 for (const f of ['desktop/package.json', 'desktop/package-lock.json', 'mobile/package.json']) if (JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')).version !== version) errors.push(`Version in ${f} is not ${version}`);
 if (!fs.readFileSync(path.join(ROOT, 'mcp/server.js'), 'utf8').includes(`version: '${version}'`)) errors.push(`Version in mcp/server.js is not ${version}`);
-for (const m of fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8').matchAll(/releases\/(?:download|tag)\/v([\d.]+\d)|PDF-Controller-(?:Setup-|Portable-)?(\d[\d.]*\d)-/g)) if ((m[1] || m[2]) !== version) errors.push(`README download link is not for ${version}: ${m[0]}`);
+// README links go to the newest published release: one version everywhere, never newer than the code
+const linked = [...new Set([...fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8').matchAll(/releases\/(?:download|tag)\/v([\d.]+\d)|PDF-Controller-(?:Setup-|Portable-)?(\d[\d.]*\d)-/g)].map(m => m[1] || m[2]))];
+if (linked.length > 1) errors.push(`README download links use different versions: ${linked.join(', ')}`);
+if (linked.some(v => v.localeCompare(version, undefined, { numeric: true }) > 0)) errors.push(`README links to ${linked.join(', ')}, which is newer than ${version}`);
 
 // 6. Verify MCP catalog builds cleanly
 try {

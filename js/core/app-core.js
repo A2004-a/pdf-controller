@@ -327,6 +327,8 @@ function friendlyError(err){
   if(name === 'TypeError' && /Cannot read propert|undefined|is not iterable|is not a function|null/i.test(msg)){
     return 'This doesn\u2019t look like a valid PDF file — it may be corrupted or not actually a PDF.';
   }
+  if(/corrupted zip|end of central directory|is this a zip file/i.test(msg)) return 'This file is damaged or is not a real Office file.';
+  if(/failed to decode image/i.test(msg)) return 'This picture could not be read. It may be damaged or in a format that is not supported.';
   if(/out of memory|allocation failed|Invalid (typed )?array length|Array buffer allocation/i.test(msg) ||
      name === 'RangeError'){
     return 'This file is too big for your browser\u2019s memory. Try a smaller file, or split it into parts first.';
