@@ -1,6 +1,6 @@
-# Audit and improvement list, version 2.0
+# Audit and improvement list
 
-This is the area-by-area review of PDF Controller 1.0: what was weak, how it compares with other editors, and what changed. Speeds were measured on one Apple silicon Mac with `scripts/bench.js` and the test suites, so expect different numbers on other machines.
+This is the area-by-area review of PDF Controller 1.0: what was weak, how it compares with other editors, and what changed in versions 2.0 to 2.4. Speeds were measured on one Apple silicon Mac with `scripts/bench.js` and the test suites, so expect different numbers on other machines.
 
 ## 1. Weak areas, one by one
 
@@ -23,7 +23,7 @@ Priority: **1** broken or unsafe, **2** a gap most people would notice, **3** po
 | 13 | Speed | Large files loaded page by page into forms, and the automated tests took 210 s | 2 | **Fixed.** See section 3 |
 | 14 | Fonts | Chinese, Japanese and Korean PDFs could show blank text because character maps were missing | 2 | **Fixed** for viewing |
 | 15 | Interface | Emoji icons and crowded panels | 3 | **Improved.** New toolbar, inspector, command palette, light and dark themes |
-| 16 | Tests | No tests for the PDF engine or the interface | 3 | **Added.** 15 engine, 11 interface and 6 document-tool tests |
+| 16 | Tests | No tests for the PDF engine or the interface | 3 | **Added.** Tests for the PDF engine, the editor window, the desktop app and every MCP tool |
 
 ## 2. Comparison with other editors
 
@@ -85,7 +85,7 @@ Acrobat is still ahead on paragraph reflow, certificate signatures and standards
 
 ## Version 2.4: every one-step MCP tool checked
 
-- Short answers: only what is useful is returned. Most quick jobs take about a third less time.
+- Short answers: only what is useful is returned. Many quick jobs take 10 to 30% less time.
 - A wrong file type is refused at once instead of after 8 seconds, and an empty request (no bookmarks, no metadata, no margins) is no longer reported as done.
 - `file` and `files` are both understood. Compare returns the text before and after each change.
 - New options: `bookmarks`, `background`, `onTop`, `text` and `position` for stamps, `unzip`, `returnText`, `checkOnly`, `query`.

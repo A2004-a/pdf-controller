@@ -1,9 +1,8 @@
-# PDF Controller — Full-Control MCP Server
+# PDF Controller MCP server
 
-Zero-dependency Node.js **stdio MCP server** ([server.js](server.js)) that gives **Claude Code**, **OpenAI Codex CLI**, and **OpenCode** full real control over the live PDF Controller web app (`index.html`) — every tool panel, button, input, slider, canvas, theme, layout, preference, favorite, history, download, screenshot, and multi-step pipeline.
+This server lets **Claude Code**, **Codex**, **OpenCode**, **Claude Desktop** and other MCP apps edit PDFs with PDF Controller. It has 66 tools: `doc_*` tools edit an open document with undo, `pdf_*` tools do one job on a file, and the rest control the app itself.
 
-- **No `npm install` required** (uses Node 22+ built-in `WebSocket`, `http`, `fetch`).
-- **No changes to `index.html`**: the control hook ([page-hook.js](page-hook.js)) is injected only into MCP-controlled browser sessions.
+- **Nothing extra to install.** The desktop app includes the server. From source it needs only Node.js 22 or later.
 - **Runs on the desktop app itself**, so no browser is needed. If the app is not installed, it uses Chrome or Microsoft Edge (override with `CHROME_PATH`).
 - **Starts on the first tool call** and shuts down cleanly on exit.
 
@@ -26,7 +25,7 @@ codex mcp add pdf-controller --env ELECTRON_RUN_AS_NODE=1 -- "/Applications/PDF 
 opencode mcp add pdf-controller --global --env ELECTRON_RUN_AS_NODE=1 -- "/Applications/PDF Controller.app/Contents/MacOS/PDF Controller" "/Applications/PDF Controller.app/Contents/Resources/mcp/server.js"
 ```
 
-### Claude Code
+### From source: Claude Code
 Already configured in [`.mcp.json`](../.mcp.json) at the project root. Restart Claude Code in this folder and run `/mcp` to verify.
 
 Or register globally via CLI:
@@ -34,14 +33,14 @@ Or register globally via CLI:
 claude mcp add pdf-controller -- node "<path-to-repo>/mcp/server.js"
 ```
 
-### OpenAI Codex CLI
+### From source: Codex
 Project config is in [`.codex/config.toml`](../.codex/config.toml). For global use, copy the block into `~/.codex/config.toml`, or run:
 ```bash
 codex mcp add pdf-controller -- node "<path-to-repo>/mcp/server.js"
 codex mcp list
 ```
 
-### OpenCode
+### From source: OpenCode
 Already configured in [`opencode.json`](../opencode.json) at the project root. Restart OpenCode in this folder, or add globally via CLI:
 ```bash
 opencode mcp add --global pdf-controller -- node "<path-to-repo>/mcp/server.js"
@@ -56,7 +55,7 @@ opencode mcp add --global pdf-controller -- node "<path-to-repo>/mcp/server.js"
 | `PDFC_APP_PATH` | auto-detect | Path to the desktop app's executable. |
 | `CHROME_PATH` | auto-detect Chrome/Edge | Path to Chromium/Chrome/Edge executable. |
 | `PDFC_HEADLESS` | `1` | Set `0` to open a visible browser window. |
-| `PDFC_OUTPUT_DIR` | `./mcp-output` | Default folder where generated PDFs/ZIPs/exports are saved. |
+| `PDFC_OUTPUT_DIR` | `Documents/PDF Controller` in the installed app, `./mcp-output` from source | Folder for results when no path is given. |
 | `PDFC_CDP_URL` | unset | Attach to an existing Chrome DevTools HTTP (`http://127.0.0.1:9222`) or `ws://` endpoint instead of launching a browser. |
 | `PDFC_MCP_ALLOW_EVAL` | unset | Set `1` to enable the raw `app_eval_js` escape-hatch tool. |
 
@@ -86,7 +85,11 @@ Example for `doc_batch`:
 - **App & Shell:** `app_status`, `app_launch`, `app_close`, `app_list_tools`, `app_search_tools`, `app_open_tool`, `app_set_theme`, `app_set_layout`, `app_get_preferences`, `app_set_preferences`, `app_toggle_favorite`, `app_get_history`, `app_clear_history`, `app_run_self_test`, `app_screenshot`, `app_get_console_logs` (+ opt-in `app_eval_js`).
 - **Universal UI & Canvas:** `ui_inspect_tool`, `ui_upload_files`, `ui_set_controls`, `ui_click`, `ui_press_key`, `ui_canvas_action`, `ui_wait_for_job`, `ui_cancel_job`.
 - **Downloads & Pipelines:** `downloads_list`, `downloads_save`, `downloads_use_in_tool` (supports optional `selector` for secondary inputs like `compare-input-b` or `bgov-second`), `downloads_clear`.
-- **Universal & High-Level PDF Operations:** `pdf_run_tool` (all 55 active tools), `pdf_merge`, `pdf_split`, `pdf_compress`, `pdf_edit_pages`, `pdf_stamp_annotate`, `pdf_protect_unlock`, `pdf_extract`, `pdf_create`, `pdf_ocr`, `pdf_inspect_verify`.. Useful extras: `unzip` (a folder instead of a ZIP), `returnText`, `checkOnly` (report only) and `query` (search several PDFs)
+- **Universal & High-Level PDF Operations:** `pdf_run_tool` (all 55 active tools), `pdf_merge`, `pdf_split`, `pdf_compress`, `pdf_edit_pages`, `pdf_stamp_annotate`, `pdf_protect_unlock`, `pdf_extract`, `pdf_create`, `pdf_ocr`, `pdf_inspect_verify`. Useful extras: `unzip` (a folder instead of a ZIP), `returnText`, `checkOnly` (report only) and `query` (search several PDFs)
+
+### Privacy
+
+The server runs on your computer, but what an assistant reads from a PDF goes to that assistant's provider. The Summarizer, Ask PDF and Translate tools also send text to an online AI service.
 
 ### Rules every tool follows
 
@@ -109,4 +112,11 @@ Example for `doc_batch`:
 ```bash
 node mcp/test-all.js
 ```
-Spawns `mcp/server.js` over stdio just like Claude Code / Codex / OpenCode, tests protocol negotiation, resources, prompts, UI shell controls, screenshots, self-test, and real end-to-end PDF workflows across the live app.
+This starts the server the same way an assistant does and runs 31 checks with real PDFs. `npm run test:app` also calls every tool at least once.
+
+## If it doesn't connect
+
+- **`pdf-controller` already exists:** remove the old entry first, for example `claude mcp remove pdf-controller` or `codex mcp remove pdf-controller`.
+- **The tools don't appear:** restart the assistant after adding the server.
+- **The app isn't found:** set `PDFC_APP_PATH` to the app's executable.
+- **Live control is refused:** turn on **AI > Allow AI Control (MCP)** in the app.

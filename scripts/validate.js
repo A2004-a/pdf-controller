@@ -119,6 +119,21 @@ for (const f of textFiles) {
   });
 }
 
+// Guides: local links and images exist, and every version matches package.json
+const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+for (const f of walk(ROOT, x => x.endsWith('.md') && !/node_modules|mcp-output|(^|\/)dist\//.test(rel(x)))) {
+  const md = fs.readFileSync(f, 'utf8').replace(/```[\s\S]*?```/g, ''), slug = h => h.toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/\s/g, '-');
+  for (const m of md.matchAll(/\]\(([^)\s]+)\)|(?:src|srcset|href)="([^"]+)"/g)) {
+    const [file, hash] = (m[1] || m[2]).split('#'); if (/^[a-z]+:/i.test(file)) continue;
+    const to = file ? path.resolve(path.dirname(f), file) : f;
+    if (!fs.existsSync(to)) errors.push(`Broken link in ${rel(f)}: ${file}`);
+    else if (hash && to.endsWith('.md') && ![...fs.readFileSync(to, 'utf8').matchAll(/^#+ (.+)$/gm)].some(h => slug(h[1]) === hash)) errors.push(`Broken heading link in ${rel(f)}: #${hash}`);
+  }
+}
+for (const f of ['desktop/package.json', 'desktop/package-lock.json', 'mobile/package.json']) if (JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')).version !== version) errors.push(`Version in ${f} is not ${version}`);
+if (!fs.readFileSync(path.join(ROOT, 'mcp/server.js'), 'utf8').includes(`version: '${version}'`)) errors.push(`Version in mcp/server.js is not ${version}`);
+for (const m of fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8').matchAll(/releases\/(?:download|tag)\/v([\d.]+\d)|PDF-Controller-(?:Setup-|Portable-)?(\d[\d.]*\d)-/g)) if ((m[1] || m[2]) !== version) errors.push(`README download link is not for ${version}: ${m[0]}`);
+
 // 6. Verify MCP catalog builds cleanly
 try {
   const { buildCatalog } = require(path.join(ROOT, 'mcp', 'tool-catalog.js'));

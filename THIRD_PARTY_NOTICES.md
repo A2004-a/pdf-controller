@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-PDF Controller is licensed under the [MIT License](LICENSE). It also includes or loads the following open-source components at runtime:
+PDF Controller is licensed under the [MIT License](LICENSE). It includes the following open-source components:
 
 ## Bundled Assets
 

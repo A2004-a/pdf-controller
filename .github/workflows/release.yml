@@ -199,7 +199,7 @@ jobs:
             ## Downloads
             - **Android:** `PDF-Controller-*-android.apk` (installable debug-signed APK) · `*-android-unsigned.aab` (for Play Store signing) · `*-android-unsigned.apk`
             - **Windows:** `PDF-Controller-Setup-*-x64.exe` (installer) · `PDF-Controller-Portable-*-x64.exe` (portable)
-            - **macOS:** `*-mac-arm64.dmg` / `.zip` (Apple Silicon) · `*-mac-x64.dmg` / `.zip` (Intel) *(unsigned — right-click → Open on first launch)*
+            - **macOS:** `*-mac-arm64.dmg` / `.zip` (Apple Silicon) · `*-mac-x64.dmg` / `.zip` (Intel) *(not notarized: open it once, then System Settings > Privacy & Security > Open Anyway)*
             - **Linux:** `*.AppImage` · `*.deb` · `*.tar.gz`
             - **Web / Self-Host:** `PDF-Controller-*-web.zip` · [Live Web App](https://a2004-a.github.io/pdf-controller/)
 

@@ -1,7 +1,7 @@
 # Security Policy
 
 ## Privacy Architecture
-PDF Controller processes files entirely on your device, in the browser or the desktop app, using client-side JavaScript (`pdf-lib`, `pdf.js`, `JSZip`). No user files are uploaded to any server. All libraries are bundled, so nothing is loaded from other sites; OCR languages other than English are downloaded once when first used. Optional AI/translation tools only send user-specified text or prompts over HTTPS when explicitly triggered.
+PDF Controller processes files entirely on your device, in the browser or the desktop app, using client-side JavaScript (`pdf-lib`, `pdf.js`, `JSZip`). No user files are uploaded to any server. All libraries are bundled, so nothing is loaded from other sites; OCR languages other than English are downloaded once when first used. The Summarizer, Ask PDF and Translate tools send text from your PDF over HTTPS when you run them: to Pollinations (`text.pollinations.ai`) by default, or to the provider you set.
 
 The local MCP server (`mcp/server.js`) binds its embedded static server strictly to `127.0.0.1` on an ephemeral port, blocks dotfiles and repo config files, and keeps `app_eval_js` disabled unless `PDFC_MCP_ALLOW_EVAL=1` is explicitly set.
 
