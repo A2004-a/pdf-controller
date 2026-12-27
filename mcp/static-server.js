@@ -23,7 +23,7 @@ const MIME = {
   '.map': 'application/json; charset=utf-8'
 };
 
-const BLOCKED_TOP = new Set(['mcp', 'scripts', '.github', '.codex', '.git', 'node_modules', '_site', '.mcp.json', 'opencode.json', 'package.json', 'package-lock.json']);
+const BLOCKED_TOP = new Set(['mcp', 'scripts', 'desktop', 'mobile', 'build', '.github', '.codex', '.git', 'node_modules', '_site', '.mcp.json', 'opencode.json', 'package.json', 'package-lock.json']);
 
 function startStaticServer(rootDir) {
   const root = path.resolve(rootDir);

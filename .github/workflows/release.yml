@@ -1,0 +1,190 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    name: Validate repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm run validate
+
+  build-web:
+    name: Web portable ZIP
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Package portable web bundle
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          rm -rf dist_web && mkdir -p dist_web/pdf-controller
+          cp index.html LICENSE THIRD_PARTY_NOTICES.md README.md dist_web/pdf-controller/
+          cp -r css js dist_web/pdf-controller/
+          cd dist_web && zip -r "../PDF-Controller-${VER}-web.zip" pdf-controller
+          ls -lh "../PDF-Controller-${VER}-web.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-bundle
+          path: PDF-Controller-*-web.zip
+
+  build-windows:
+    name: Windows (.exe installer & portable)
+    needs: validate
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Build Windows EXEs
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run build:win
+      - name: Verify Windows artifacts
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem desktop/dist/*.exe
+          if ($files.Count -lt 2) { throw "Expected installer and portable EXEs, found $($files.Count)" }
+          $files | Select-Object Name, @{n='SizeMB';e={[math]::Round($_.Length/1MB,1)}}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-exes
+          path: desktop/dist/*.exe
+
+  build-macos:
+    name: macOS (.dmg & .zip arm64/x64)
+    needs: validate
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Build macOS DMGs and ZIPs
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run build:mac-split
+      - name: Verify macOS artifacts
+        run: |
+          ls -lh desktop/dist/*.dmg desktop/dist/*.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-bundles
+          path: |
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+
+  build-linux:
+    name: Linux (.AppImage, .deb, .tar.gz)
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Build Linux packages
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run build:linux
+      - name: Verify Linux artifacts
+        run: |
+          ls -lh desktop/dist/*.AppImage desktop/dist/*.deb desktop/dist/*.tar.gz
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-packages
+          path: |
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
+            desktop/dist/*.tar.gz
+
+  build-android:
+    name: Android (.apk & .aab)
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Capacitor dependencies
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
+      - name: Initialize Android project & apply icons
+        working-directory: mobile
+        run: npm run cap:init-android
+      - name: Build APK (debug-installable & release-unsigned) and AAB
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
+      - name: Stage and verify Android artifacts
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          mkdir -p out_android
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk "out_android/PDF-Controller-${VER}-android.apk"
+          cp mobile/android/app/build/outputs/apk/release/app-release-unsigned.apk "out_android/PDF-Controller-${VER}-android-unsigned.apk"
+          cp mobile/android/app/build/outputs/bundle/release/app-release.aab "out_android/PDF-Controller-${VER}-android-unsigned.aab"
+          ls -lh out_android/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-packages
+          path: out_android/*
+
+  release:
+    name: Publish GitHub Release
+    needs: [build-web, build-windows, build-macos, build-linux, build-android]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Generate SHA-256 checksums
+        run: |
+          cd release-assets
+          ls -lh
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          body: |
+            ## Downloads
+            - **Android:** `PDF-Controller-*-android.apk` (installable debug-signed APK) · `*-android-unsigned.aab` (for Play Store signing) · `*-android-unsigned.apk`
+            - **Windows:** `PDF-Controller-Setup-*-x64.exe` (installer) · `PDF-Controller-Portable-*-x64.exe` (portable)
+            - **macOS:** `*-mac-arm64.dmg` / `.zip` (Apple Silicon) · `*-mac-x64.dmg` / `.zip` (Intel) *(unsigned — right-click → Open on first launch)*
+            - **Linux:** `*.AppImage` · `*.deb` · `*.tar.gz`
+            - **Web / Self-Host:** `PDF-Controller-*-web.zip` · [Live Web App](https://a2004-a.github.io/pdf-controller/)
+
+            Verify integrity with `SHA256SUMS.txt`.
+          files: release-assets/*

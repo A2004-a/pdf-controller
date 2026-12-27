@@ -12,7 +12,7 @@ function walk(dir, filter) {
   const out = [];
   if (!fs.existsSync(dir)) return out;
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === '_site') continue;
+    if (entry.name === '.git' || entry.name === 'node_modules' || entry.name === '_site' || entry.name === 'dist' || entry.name === 'www' || entry.name === 'android') continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) out.push(...walk(full, filter));
     else if (!filter || filter(full)) out.push(full);
@@ -73,7 +73,9 @@ if (rootAbs.length) errors.push(`Root-absolute paths break GitHub Pages subpaths
 const jsFiles = [
   ...walk(path.join(ROOT, 'js'), f => f.endsWith('.js')),
   ...walk(path.join(ROOT, 'mcp'), f => f.endsWith('.js')),
-  ...walk(path.join(ROOT, 'scripts'), f => f.endsWith('.js'))
+  ...walk(path.join(ROOT, 'scripts'), f => f.endsWith('.js')),
+  ...walk(path.join(ROOT, 'desktop'), f => f.endsWith('.js')),
+  ...walk(path.join(ROOT, 'mobile'), f => f.endsWith('.js'))
 ];
 for (const f of jsFiles) {
   try {
@@ -99,7 +101,7 @@ for (const f of cssFiles) {
 }
 
 // 4. Validate JSON configs
-const jsonFiles = ['package.json', '.mcp.json', 'opencode.json'];
+const jsonFiles = ['package.json', '.mcp.json', 'opencode.json', 'desktop/package.json', 'mobile/package.json', 'mobile/capacitor.config.json'];
 for (const jf of jsonFiles) {
   const fp = path.join(ROOT, jf);
   if (!fs.existsSync(fp)) continue;

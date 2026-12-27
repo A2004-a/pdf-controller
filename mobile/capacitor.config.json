@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.a2004a.pdfcontroller",
+  "appName": "PDF Controller",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#f4f7f6"
+  }
+}

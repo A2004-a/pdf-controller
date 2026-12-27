@@ -1,0 +1,75 @@
+{
+  "name": "pdf-controller-desktop",
+  "version": "1.0.0",
+  "description": "Desktop builds (Windows .exe, macOS .dmg/.zip, Linux .AppImage/.deb/.tar.gz) for PDF Controller.",
+  "author": "Amiyo Garai",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "sync": "node scripts/sync-web.js",
+    "start": "npm run sync && electron .",
+    "build:win": "npm run sync && electron-builder --win --x64 --publish never",
+    "build:mac": "npm run sync && electron-builder --mac --universal --publish never",
+    "build:mac-split": "npm run sync && electron-builder --mac dmg zip --arm64 --x64 --publish never",
+    "build:linux": "npm run sync && electron-builder --linux AppImage deb tar.gz --x64 --publish never",
+    "build:dir": "npm run sync && electron-builder --dir --publish never"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "io.github.a2004a.pdfcontroller",
+    "productName": "PDF Controller",
+    "copyright": "Copyright © 2026 Amiyo Garai",
+    "artifactName": "PDF-Controller-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "../build/assets"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "www/**/*"
+    ],
+    "win": {
+      "icon": "../build/assets/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "PDF-Controller-Setup-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "PDF-Controller-Portable-${version}-${arch}.${ext}"
+    },
+    "mac": {
+      "icon": "../build/assets/icon.png",
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] },
+        { "target": "zip", "arch": ["arm64", "x64"] }
+      ]
+    },
+    "dmg": {
+      "title": "PDF Controller ${version}"
+    },
+    "linux": {
+      "icon": "../build/assets/icon-512.png",
+      "category": "Office",
+      "maintainer": "Amiyo Garai <173474269+A2004-a@users.noreply.github.com>",
+      "target": [
+        { "target": "AppImage", "arch": ["x64"] },
+        { "target": "deb", "arch": ["x64"] },
+        { "target": "tar.gz", "arch": ["x64"] }
+      ]
+    }
+  }
+}

@@ -112,6 +112,23 @@ npm run test:mcp    # Run the 31-check stdio MCP + headless Chrome E2E suite
 npm run check       # Run both validation and MCP E2E suite
 ```
 
+## Downloads & Native Builds
+
+All platform packages are built natively via [`.github/workflows/release.yml`](.github/workflows/release.yml) and published on [GitHub Releases](https://github.com/A2004-a/pdf-controller/releases):
+
+- **Android:** `.apk` (installable) and unsigned `.apk`/`.aab` via Capacitor ([`mobile/`](mobile/))
+- **Windows:** `.exe` NSIS installer and portable `.exe` via Electron ([`desktop/`](desktop/))
+- **macOS:** `.dmg` and `.zip` (`arm64` + `x64`) via Electron ([`desktop/`](desktop/))
+- **Linux:** `.AppImage`, `.deb`, and `.tar.gz` (`x64`) via Electron ([`desktop/`](desktop/))
+- **Web / Self-Host:** portable `.zip` and live [GitHub Pages](https://a2004-a.github.io/pdf-controller/)
+
+Local build commands:
+```bash
+node scripts/generate-icons.js   # Regenerate multi-res PNGs & Windows .ico
+cd desktop && npm install && npm run build:win   # or build:mac-split / build:linux
+cd mobile && npm install && npm run cap:init-android
+```
+
 ## Contributing & License
 
 - Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).

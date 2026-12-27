@@ -1,9 +1,15 @@
 # Dependencies & caches
 node_modules/
+desktop/node_modules/
+mobile/node_modules/
 .npm/
 *.tsbuildinfo
 
-# Local MCP outputs & temp files
+# Generated build artifacts (rebuilt cleanly in CI or local scripts)
+desktop/www/
+desktop/dist/
+mobile/www/
+mobile/android/
 mcp-output/
 _site/
 coverage/
