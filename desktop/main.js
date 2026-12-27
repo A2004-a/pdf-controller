@@ -123,7 +123,7 @@ async function handle({ method, params = {} }) {
   if (method === 'Host.approve') { approve(params.path); return { ok: true }; }
   if (method === 'Host.show') { if (!HEADLESS && win) { win.show(); win.focus(); } return { ok: true }; }
   if (!win) createWindow();
-  const t = Date.now(); while (!pageReady && Date.now() - t < 20000) await new Promise(r => setTimeout(r, 25));
+  const t = Date.now(); while (!pageReady && Date.now() - t < 50000) await new Promise(r => setTimeout(r, 25));
   if (method === 'Host.ready') return { ok: pageReady };
   if (method === 'Page.captureScreenshot') { const im = await win.webContents.capturePage(params.clip ? { x: Math.round(params.clip.x), y: Math.round(params.clip.y), width: Math.round(params.clip.width), height: Math.round(params.clip.height) } : undefined); return { data: im.toPNG().toString('base64') }; }
   if (/^(Browser|Target|Storage|Network|Fetch|Security)\./.test(method)) throw new Error(method + ' is not available.');

@@ -21,7 +21,7 @@ const SUPPORTED_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 const SERVER_INFO = {
   name: 'pdf-controller-mcp',
-  version: '2.4.1'
+  version: '2.4.2'
 };
 
 let staticServer = null;
@@ -367,12 +367,13 @@ const BY_HAND = { editpdf: 'Use doc_open, then doc_replace_text or doc_add.', an
 /* waits for the button to turn on after a file was chosen, and gives the app's own reason as soon as it is clear it won't */
 async function untilReady(tool, id, files) {
   const mb = files.reduce((n, f) => { try { return n + fs.statSync(rules.resolve(f)).size / 1048576; } catch (_) { return n; } }, 0);
-  const end = Date.now() + 8000 + mb * 200, quiet = 2000 + mb * 200; let last = '', since = Date.now(), why = '';
+  // silence is not a refusal: a slow computer can need seconds to open the first file. Only tools that never turn on by themselves stop early.
+  const quiet = (BY_HAND[tool] ? 2000 : 10000) + mb * 200, end = Date.now() + 30000 + mb * 400; let last = '', since = Date.now(), why = '';
   while (Date.now() < end) {
     const r = await mcpEval(`(() => {
       const b = document.getElementById(${JSON.stringify(id)}), p = document.getElementById(${JSON.stringify(tool)}), st = window.__pdfcMcp.getStatusText(${JSON.stringify(tool)});
-      const note = p && p.querySelector('.drop-note.show'), bad = p && p.querySelector('.wm-check.err:not([hidden]), #protect-file-alert:not([hidden])');
-      return { ready: !b || !b.disabled, busy: st.busy, status: st.status, hint: st.hint, note: note ? note.textContent.trim() : '', bad: bad ? bad.innerText.replace(/\\s+/g, ' ').trim() : '' };
+      const note = p && p.querySelector('.drop-note.show'), bad = p && p.querySelector('.wm-check.err:not([hidden]), #protect-file-alert:not([hidden])'), at = p && p.querySelector('.wm-check:not([hidden])');
+      return { ready: !b || !b.disabled, busy: st.busy || /…$/.test((at ? at.innerText : st.status || '').trim()), status: st.status, hint: st.hint, note: note ? note.textContent.trim() : '', bad: bad ? bad.innerText.replace(/\\s+/g, ' ').trim() : '' };
     })()`);
     if (r.ready) return;
     if (/skipped/i.test(r.note)) throw new Error(tool + ': ' + r.note);

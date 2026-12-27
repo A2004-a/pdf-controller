@@ -110,4 +110,14 @@ test('text in any language, and files that are not what they say', async () => {
   fs.writeFileSync(f('bn.csv'), 'নাম,Total\nঅমিয়,500\n'); await call('pdf_create', { operation: 'xls2pdf', files: [f('bn.csv')], outputPath: f('bn-c.pdf') }); const x = (await textOf(fs.readFileSync(f('bn-c.pdf')))).join(' '); assert.match(x, /Total/); assert.doesNotMatch(x, /à¦/);
   for (const [op, e, rx] of [['xls2pdf', 'xlsx', /not a real spreadsheet/], ['word2pdf', 'docx', /not a real Office file/], ['ppt2pdf', 'pptx', /not a real Office file/], ['png2pdf', 'png', /could not be read/]]) { fs.writeFileSync(f('fake.' + e), 'x'); await assert.rejects(call('pdf_create', { operation: op, files: [f('fake.' + e)] }), rx); }
 });
+test('a slow computer: a good file is waited for, not refused', async () => {
+  const q = spawn(process.execPath, [R + '/mcp/server.js'], { stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, PDFC_OUTPUT_DIR: f('slow'), PDFC_MCP_ALLOW_EVAL: '1' } }), got = new Map(); let b = '', id = 0;
+  q.stdout.on('data', d => { b += d; let i; while ((i = b.indexOf('\n')) >= 0) { const m = JSON.parse(b.slice(0, i)); b = b.slice(i + 1); got.get(m.id)?.(m); } });
+  const ask = (method, params) => new Promise(r => { got.set(++id, r); q.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n'); }), run = async (name, args) => JSON.stringify((await ask('tools/call', { name, arguments: args })).result);
+  try {
+    await ask('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } }); await run('app_launch', {});
+    assert.doesNotMatch(await run('app_eval_js', { expression: '(()=>{const o=Blob.prototype.arrayBuffer;Blob.prototype.arrayBuffer=async function(){if(this.size>500)await new Promise(r=>setTimeout(r,1500));return o.call(this)};return 1})()' }), /isError/);
+    const r = await run('pdf_stamp_annotate', { operation: 'watermark', file: src, text: 'X', outputPath: f('slow.pdf') }); assert.doesNotMatch(r, /isError/, r); assert.ok(fs.existsSync(f('slow.pdf')));
+  } finally { q.stdin.end(); }
+});
 test('every tool was called at least once', async () => { await call('app_close'); const left = tools.map(t => t.name).filter(x => !called.has(x)); assert.deepEqual(left, ['pdf_ocr']); });

@@ -1,6 +1,6 @@
 {
   "name": "pdf-controller",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "Private PDF editor and toolkit: edit text, annotate, sign, redact and organize PDFs on your own device, with an MCP server for AI assistants.",
   "homepage": "https://a2004-a.github.io/pdf-controller/",
   "repository": {

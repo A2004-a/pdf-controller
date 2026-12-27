@@ -1,5 +1,10 @@
 # What's new
 
+## 2.4.2
+
+- **AI assistants on slow computers:** a good file could be refused with "nothing to do with this file yet" when it took more than 2 seconds to open. The app now waits for it. Files that can't be used are still refused quickly.
+- The app gets more time to start on slow computers before an assistant gives up.
+
 ## 2.4.1
 
 Fixes from testing every tool with damaged, locked, empty, rotated and form files.
