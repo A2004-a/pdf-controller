@@ -26,16 +26,16 @@
 
 ## Download
 
-Version **2.4.0** · [all files and checksums](https://github.com/A2004-a/pdf-controller/releases/tag/v2.4.0)
+Version **2.4.1** · [all files and checksums](https://github.com/A2004-a/pdf-controller/releases/tag/v2.4.1)
 
 | System | Download | Size |
 | --- | --- | --- |
-| **Mac**, Apple silicon | [.dmg](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.0/PDF-Controller-2.4.0-mac-arm64.dmg) | 127 MB |
-| **Mac**, Intel | [.dmg](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.0/PDF-Controller-2.4.0-mac-x64.dmg) | 133 MB |
-| **Windows** | [Installer](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.0/PDF-Controller-Setup-2.4.0-x64.exe) or [portable](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.0/PDF-Controller-Portable-2.4.0-x64.exe) | 120 or 109 MB |
-| **Linux** | [AppImage](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.0/PDF-Controller-2.4.0-linux-x86_64.AppImage), [.deb](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.0/PDF-Controller-2.4.0-linux-amd64.deb) or [.tar.gz](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.0/PDF-Controller-2.4.0-linux-x64.tar.gz) | 107 to 132 MB |
-| **Android** | [.apk](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.0/PDF-Controller-2.4.0-android.apk) | 13 MB |
-| **Any browser** | [Open the web app](https://a2004-a.github.io/pdf-controller/) or [host it yourself](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.0/PDF-Controller-2.4.0-web.zip) | 9 MB |
+| **Mac**, Apple silicon | [.dmg](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.1/PDF-Controller-2.4.1-mac-arm64.dmg) | 127 MB |
+| **Mac**, Intel | [.dmg](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.1/PDF-Controller-2.4.1-mac-x64.dmg) | 133 MB |
+| **Windows** | [Installer](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.1/PDF-Controller-Setup-2.4.1-x64.exe) or [portable](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.1/PDF-Controller-Portable-2.4.1-x64.exe) | 120 or 109 MB |
+| **Linux** | [AppImage](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.1/PDF-Controller-2.4.1-linux-x86_64.AppImage), [.deb](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.1/PDF-Controller-2.4.1-linux-amd64.deb) or [.tar.gz](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.1/PDF-Controller-2.4.1-linux-x64.tar.gz) | 107 to 132 MB |
+| **Android** | [.apk](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.1/PDF-Controller-2.4.1-android.apk) | 13 MB |
+| **Any browser** | [Open the web app](https://a2004-a.github.io/pdf-controller/) or [host it yourself](https://github.com/A2004-a/pdf-controller/releases/download/v2.4.1/PDF-Controller-2.4.1-web.zip) | 9 MB |
 
 Every release is built by GitHub from this repository. The Mac app for Apple silicon is the most tested. The Windows, Linux and Android apps are built automatically and have had little hands-on testing, so please [report problems](https://github.com/A2004-a/pdf-controller/issues/new/choose).
 
